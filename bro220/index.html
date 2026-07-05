@@ -1,0 +1,2437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BRO-220 — Smart Hedges vs Polymarket</title>
+<style>
+:root{
+  --surface-1:#fcfcfb; --page:#f9f9f7;
+  --ink-1:#0b0b0b; --ink-2:#52514e; --ink-3:#898781;
+  --grid:#e1e0d9; --axis:#c3c2b7; --border:rgba(11,11,11,0.10);
+  --s1:#2a78d6; --s2:#1baf7a; --s3:#eda100;
+  --good:#006300; --bad:#d03b3b;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --surface-1:#1a1a19; --page:#0d0d0d;
+    --ink-1:#ffffff; --ink-2:#c3c2b7; --ink-3:#898781;
+    --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,0.10);
+    --s1:#3987e5; --s2:#199e70; --s3:#c98500;
+    --good:#0ca30c; --bad:#e66767;
+  }
+}
+:root[data-theme="dark"]{
+  --surface-1:#1a1a19; --page:#0d0d0d;
+  --ink-1:#ffffff; --ink-2:#c3c2b7; --ink-3:#898781;
+  --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,0.10);
+  --s1:#3987e5; --s2:#199e70; --s3:#c98500;
+  --good:#0ca30c; --bad:#e66767;
+}
+:root[data-theme="light"]{
+  --surface-1:#fcfcfb; --page:#f9f9f7;
+  --ink-1:#0b0b0b; --ink-2:#52514e; --ink-3:#898781;
+  --grid:#e1e0d9; --axis:#c3c2b7; --border:rgba(11,11,11,0.10);
+  --s1:#2a78d6; --s2:#1baf7a; --s3:#eda100;
+  --good:#006300; --bad:#d03b3b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink-1);
+  font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;}
+main{max-width:960px;margin:0 auto;padding:32px 20px 80px}
+h1{font-size:26px;line-height:1.25;margin:0 0 4px}
+h2{font-size:19px;margin:44px 0 6px}
+p{color:var(--ink-2);margin:8px 0}
+p strong,li strong{color:var(--ink-1)}
+.sub{color:var(--ink-3);font-size:13px;margin-bottom:26px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;
+  padding:18px 18px 10px;margin:14px 0}
+.card h3{margin:0 0 2px;font-size:15px}
+.card .note{color:var(--ink-3);font-size:12.5px;margin:0 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:18px 0}
+.kpi{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.kpi .lbl{font-size:12.5px;color:var(--ink-3)}
+.kpi .val{font-size:30px;font-weight:600;margin:2px 0 0}
+.kpi .sub2{font-size:12px;color:var(--ink-3)}
+.kpi .val.neg{color:var(--bad)} .kpi .val.pos{color:var(--good)}
+svg{display:block;width:100%;height:auto}
+svg text{font:11.5px system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--ink-2)}
+svg .tick{fill:var(--ink-3);font-variant-numeric:tabular-nums}
+svg .dlabel{fill:var(--ink-1);font-weight:600;paint-order:stroke;stroke:var(--surface-1);stroke-width:3px;stroke-linejoin:round}
+svg .anno{fill:var(--ink-2)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2);margin:2px 0 8px}
+.legend .key{display:inline-flex;align-items:center;gap:6px}
+.legend .sw{width:14px;height:14px;border-radius:3px;display:inline-block}
+.legend .ln{width:16px;height:2px;display:inline-block}
+#tip{position:fixed;pointer-events:none;background:var(--surface-1);border:1px solid var(--border);
+  border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.14);padding:8px 10px;font-size:12.5px;
+  color:var(--ink-2);z-index:10;display:none;max-width:340px}
+#tip .v{color:var(--ink-1);font-weight:600}
+#tip .row{display:flex;align-items:center;gap:6px;margin:1px 0}
+#tip .k{width:14px;height:2.5px;border-radius:2px;display:inline-block}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0 14px}
+th{color:var(--ink-3);font-weight:500;text-align:left;border-bottom:1px solid var(--axis);padding:5px 8px}
+td{border-bottom:1px solid var(--grid);padding:5px 8px;color:var(--ink-2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td.pos{color:var(--good)} td.neg{color:var(--bad)}
+details summary{cursor:pointer;color:var(--ink-2);font-size:13.5px;margin:8px 0}
+.tablewrap{overflow-x:auto}
+.caveat{font-size:13.5px}
+ul{color:var(--ink-2);margin:8px 0;padding-left:22px}
+li{margin:4px 0}
+code{background:var(--grid);border-radius:4px;padding:1px 5px;font-size:12.5px}
+</style>
+</head>
+<body>
+<div id="tip"></div>
+<main>
+<h1>Smart Hedges vs plain Polymarket — what the realized data says</h1>
+<div class="sub">BRO-220 · 2026-07-05 · SimulationHedgeBacktest pipeline, prod data (read-only) + Gamma settlement · all returns per $1 total stake, gross of execution costs</div>
+
+<p><strong>Headline: the data does not support "more profitable than Polymarket."</strong>
+On every settlement-anchored cut, Smart Hedge combos underperformed a naive bet on the favorite of the
+same (more liquid) market — by ~33pp on fully settled positions (wide CI). What the data <em>does</em> support
+is an <strong>insurance story</strong>: in all 14 realized cases where the strategy's conviction leg went to ≤&nbsp;−50%,
+the combo cut the loss by +38pp on average, and it never did worse than the conviction leg in a blow-up.
+Smart Hedges trade upside for a smaller left tail — they are risk management, not a return enhancer.</p>
+
+<div class="kpis" id="kpis"></div>
+
+<h2>1 · Per-hedge outcomes, fully settled cohort</h2>
+<p>Every approved hedge where <em>both</em> legs settled 0/1 on Polymarket (n=22). Each row compares the
+hedge combo against B1 = 100% of the same stake on the favorite side of the more liquid of its two markets,
+entered at the same snapshot instant and settled at the same oracle outcome. This is the cleanest realized
+evidence we have — no marks, no simulation.</p>
+<div class="card">
+  <h3>Settled hedge vs naive favorite, per position</h3>
+  <p class="note">Sorted by hedge return. Hover a row for the market pair and exact values.</p>
+  <div class="legend">
+    <span class="key"><span class="sw" style="background:var(--s1)"></span>Smart Hedge combo</span>
+    <span class="key"><span class="sw" style="background:var(--s2)"></span>B1 · naive favorite, same market</span>
+  </div>
+  <div id="dumbbell"></div>
+</div>
+<p>Reading it: the seven −100% hedge rows are Portugal×Croatia / same-match combos where <em>both</em> legs died
+together — the legs were positively correlated, so the "hedge" was a doubled bet. The rows where blue sits far
+right of green are the insurance payoffs: the favorite blew up (−100%) and the combo salvaged 50–60% of the stake.</p>
+
+<h2>2 · The same comparison at every level of evidence</h2>
+<div class="card">
+  <h3>Mean return with 95% CI, by cohort</h3>
+  <p class="note">Fully settled (n=22) → ≥1 leg settled (n=41) → whole funnel incl. open positions marked at today's Gamma prices (n=83). Whiskers are t-based 95% CIs on the mean.</p>
+  <div class="legend">
+    <span class="key"><span class="sw" style="background:var(--s1)"></span>Smart Hedge combo</span>
+    <span class="key"><span class="sw" style="background:var(--s2)"></span>B1 · naive favorite</span>
+  </div>
+  <div id="cohorts"></div>
+</div>
+<p>The gap is consistent in sign across cohorts (hedge below baseline in all three), but the CIs are wide and
+overlap: with ~19 independent event clusters this is <strong>"no evidence of outperformance, point estimate
+negative"</strong>, not "proven worse." At the run level (10 OASIS runs, equal-weighted) the paired deficit is
+−9.7pp with t=−0.69 — noise-compatible, same sign.</p>
+
+<h2>3 · If you had put $100 on every approved hedge</h2>
+<div class="card">
+  <h3>Cumulative P&amp;L, $100 per position, review order (settled cohort, n=41)</h3>
+  <p class="note">Positions ordered by review time; each settles at its oracle outcome (open legs marked at today's price). Hover for date and running totals.</p>
+  <div class="legend">
+    <span class="key"><span class="ln" style="background:var(--s1)"></span>Smart Hedge combos</span>
+    <span class="key"><span class="ln" style="background:var(--s2)"></span>B1 · naive favorites</span>
+  </div>
+  <div id="cumchart"></div>
+</div>
+<p>Same 41 bets, same entry times, same capital: hedge combos end at <strong id="cumH"></strong>,
+the naive favorite bets at <strong id="cumB"></strong>. The two big cliffs are the July 2–3 football batches —
+which is also the honest caveat: two matches drive much of the deficit.</p>
+
+<h2>4 · Why: it's the direction engine, not the hedging overlay</h2>
+<div class="card">
+  <h3>Decomposition of the settled-cohort mean (n=22)</h3>
+  <p class="note">B1 = naive favorite · B2 = the system's committed side of the same market, unhedged · Hedge = the committed 50/50 combo.</p>
+  <div id="decomp"></div>
+</div>
+<p>Moving from the naive favorite to <em>the side the system actually picked</em> costs −41.8pp
+(the committed sides systematically faded favorites, and favorites won). Adding the second leg then
+<em>recovers</em> +8.4pp. The hedging mechanics are mildly positive; the direction selection is what loses money.</p>
+
+<div class="card">
+  <h3>The insurance shape: combo return vs its own conviction leg</h3>
+  <p class="note">Each dot is one approved hedge with ≥1 settled leg (n=41). x = what the conviction leg alone returned (B2); y = what the combo returned. Above the diagonal = the second leg helped.</p>
+  <div id="scatter"></div>
+</div>
+<p>Left side: 14 positions where the conviction leg lost ≥50% — every dot on or above the diagonal
+(mean +38.2pp, range +0 to +161pp). Right side: 4 positions where the conviction leg won ≥50% — the combo
+gave back −60.4pp on average. That asymmetry <em>is</em> the product: paid insurance.</p>
+
+<h2>5 · Selection skill: approved vs the control set</h2>
+<div class="card">
+  <h3>Settled-cohort mean return by review decision</h3>
+  <p class="note">Unreviewed hedges are snapshotted at creation and never touched by a human — the control group. Rejected n=3 is too thin to read.</p>
+  <div id="controls"></div>
+</div>
+<p>Approved hedges did <em>not</em> outperform the untouched control (−11.6% vs −2.4% on settled evidence;
+cohorts differ in horizon and composition, so read this as "no measurable selection skill", not negative skill).</p>
+
+<h2>6 · Concentration: what n really is</h2>
+<div class="card">
+  <h3>Settled evidence by event cluster (shared-market grouping, n=41 rows → 19 clusters)</h3>
+  <p class="note">Rows sharing a market are one bet on one event, not independent samples. Bar = number of hedges in the cluster; hover for the cluster's mean hedge return.</p>
+  <div id="events"></div>
+</div>
+<p>Two football matches supply 12 of the 41 settled rows and most of the tail losses. Every aggregate above
+should be read with ~19 independent observations in mind — that is why the CIs stay wide.</p>
+
+<h2>7 · Side-finding: the stored backtest scores are per-row unreliable</h2>
+<div class="card">
+  <h3>Stored terminal P&amp;L vs Gamma-corrected, same 30 approved resolved rows</h3>
+  <p class="note">Diagonal = agreement. Off-diagonal rows were frozen at stale marks (or pre-settlement-fix) instead of true 0/1 settlement.</p>
+  <div id="storedvs"></div>
+</div>
+<p>18 of 30 rows are off by more than 5pp — up to ±98pp on single rows (bt40: stored −1.8% vs actual −100%;
+bt31: stored 0% vs actual +61%). Errors partially cancel in the mean (−4.7% stored vs −6.6% corrected),
+so the aggregate looks fine while every per-hedge <code>outcomeScore</code> and <code>trustinessScore</code> built on
+these numbers can be badly wrong. Root causes: 16/40 resolved rows predate the settlement fix; stale
+PricePoints freeze losing legs at entry; the DB knows 23 closed legs while Gamma has 66 decisively settled.
+A nightly Gamma re-settlement sweep over backtest legs would fix all three.</p>
+
+<h2>8 · Caveats — read before quoting any number</h2>
+<ul class="caveat">
+<li><strong>Everything is gross.</strong> Real execution pays combo RFQ spread, builder fee, gas, and book-crossing on two legs vs one — net-of-cost results are strictly worse for the hedge side.</li>
+<li><strong>Small effective n.</strong> 135 backtests → 41 settled approved rows → ~19 independent event clusters → 10 runs. CIs are wide; treat point estimates as directional.</li>
+<li><strong>Cohort composition drifts.</strong> The settled cohort over-represents short-dated sports markets (median hold 1 day); long-dated macro/politics hedges are still open and could change the whole-funnel numbers as they resolve.</li>
+<li><strong>Entry prices are recorded marks</strong>, not fills; snapshot staleness flatters both strategies equally in the paired comparison but flatters absolute levels.</li>
+<li><strong>Baseline choice matters.</strong> B1 (favorite of the more liquid leg) is one defensible "plain Polymarket" counterfactual; B2 shows the sensitivity to that choice. Both are in the table below for every row.</li>
+</ul>
+
+<h2>Appendix · every settled approved hedge</h2>
+<details open><summary>Per-hedge table (n=41, sorted by hedge return) — the table view for all charts above</summary>
+<div class="tablewrap"><table id="dtable">
+<thead><tr><th>bt</th><th>settled</th><th>market A × market B</th><th>legs</th>
+<th class="num">entry A/B</th><th class="num">hedge</th><th class="num">B1 favorite</th><th class="num">B2 committed</th></tr></thead>
+<tbody></tbody>
+</table></div>
+</details>
+
+<p class="sub" style="margin-top:30px">Method: entry = review-time snapshot prices; hedge = 0.5·legA + 0.5·legB;
+terminal = Gamma <code>outcomePrices</code> decisive 0/1 where closed, current price otherwise (fetched 2026-07-05).
+Recomputed P&amp;L reproduces all 170 stored checkpoints exactly. Population: 135 backtests (84 approved / 48 unreviewed / 3 rejected),
+129 unique market pairs, 171 markets, 22 runs. Reproduction: <code>analyze2_bro220.py</code> + <code>report_data.py</code>.</p>
+</main>
+
+<script>
+const DATA = {
+ "generated": "2026-07-05",
+ "cohorts": {
+  "Fully settled (both legs 0/1)": {
+   "n": 22,
+   "hedge": {
+    "mean": -0.2570701557802532,
+    "med": -0.36139922717103923,
+    "ci": [
+     -0.5206818557083829,
+     0.0065415441478764436
+    ],
+    "t": -1.969873548168336,
+    "win": 10
+   },
+   "b1": {
+    "mean": 0.07674123336613209,
+    "med": 0.4493514677309248,
+    "ci": [
+     -0.25841949533121356,
+     0.41190196206347773
+    ],
+    "t": 0.46251627391456535,
+    "win": 15
+   },
+   "b2": {
+    "mean": -0.34148346242936106,
+    "med": -1.0,
+    "ci": [
+     -0.7164028286608319,
+     0.03343590380210981
+    ],
+    "t": -1.8398531957440603
+   },
+   "diff": {
+    "mean": -0.3338113891463853,
+    "med": -0.20243734355323656,
+    "ci": [
+     -0.7441817073971424,
+     0.07655892910437179
+    ],
+    "t": -1.6431476061669437,
+    "win": 7
+   }
+  },
+  "\u22651 leg settled": {
+   "n": 41,
+   "hedge": {
+    "mean": -0.11575775302533775,
+    "med": 0.047337974640971114,
+    "ci": [
+     -0.2695700515052334,
+     0.038054545454557914
+    ],
+    "t": -1.520233839700052,
+    "win": 24
+   },
+   "b1": {
+    "mean": 0.0805018632644063,
+    "med": 0.06483075157773976,
+    "ci": [
+     -0.10447334240070562,
+     0.2654770689295182
+    ],
+    "t": 0.8791111392977963,
+    "win": 28
+   },
+   "b2": {
+    "mean": -0.16824145983909058,
+    "med": 0.025157232704402288,
+    "ci": [
+     -0.3858983989109236,
+     0.04941547923274239
+    ],
+    "t": -1.5613917494392568
+   },
+   "diff": {
+    "mean": -0.19625961628974406,
+    "med": -0.012205247025317889,
+    "ci": [
+     -0.4289509073111375,
+     0.03643167473164935
+    ],
+    "t": -1.7037355509314454,
+    "win": 18
+   }
+  },
+  "Whole funnel (incl. open MTM)": {
+   "n": 83,
+   "hedge": {
+    "mean": -0.07884476833712065,
+    "med": 0.003842332008772764,
+    "ci": [
+     -0.15882273690671894,
+     0.0011332002324776352
+    ],
+    "t": -1.951945568255423,
+    "win": 45
+   },
+   "b1": {
+    "mean": 0.04871554057106867,
+    "med": 0.03809523809523796,
+    "ci": [
+     -0.04409177949313894,
+     0.14152286063527628
+    ],
+    "t": 1.039322870911298,
+    "win": 49
+   },
+   "b2": {
+    "mean": -0.10110944960816064,
+    "med": 0.0,
+    "ci": [
+     -0.21171936815533654,
+     0.009500468939015266
+    ],
+    "t": -1.8099345235370803
+   },
+   "diff": {
+    "mean": -0.1275603089081893,
+    "med": -0.001009591115598174,
+    "ci": [
+     -0.2469672080059674,
+     -0.008153409810411238
+    ],
+    "t": -2.115199486349568,
+    "win": 38
+   }
+  }
+ },
+ "controls": {
+  "approved": {
+   "n": 41,
+   "hedge": {
+    "mean": -0.11575775302533775,
+    "med": 0.047337974640971114,
+    "ci": [
+     -0.2695700515052334,
+     0.038054545454557914
+    ],
+    "t": -1.520233839700052,
+    "win": 24
+   },
+   "b1": {
+    "mean": 0.0805018632644063,
+    "med": 0.06483075157773976,
+    "ci": [
+     -0.10447334240070562,
+     0.2654770689295182
+    ],
+    "t": 0.8791111392977963,
+    "win": 28
+   },
+   "b2": {
+    "mean": -0.16824145983909058,
+    "med": 0.025157232704402288,
+    "ci": [
+     -0.3858983989109236,
+     0.04941547923274239
+    ],
+    "t": -1.5613917494392568
+   },
+   "diff": {
+    "mean": -0.19625961628974406,
+    "med": -0.012205247025317889,
+    "ci": [
+     -0.4289509073111375,
+     0.03643167473164935
+    ],
+    "t": -1.7037355509314454,
+    "win": 18
+   }
+  },
+  "unreviewed": {
+   "n": 16,
+   "hedge": {
+    "mean": -0.02385709898508356,
+    "med": 0.0023880247620300943,
+    "ci": [
+     -0.19630469815090265,
+     0.14859050018073552
+    ],
+    "t": -0.2794549775293179,
+    "win": 12
+   },
+   "b1": {
+    "mean": 0.032788414207753074,
+    "med": 0.0010012517525662679,
+    "ci": [
+     -0.13615353089691556,
+     0.20173035931242173
+    ],
+    "t": 0.3920435310403615,
+    "win": 13
+   },
+   "b2": {
+    "mean": 0.126994530816544,
+    "med": 0.0005002501250623848,
+    "ci": [
+     -0.15462965531951,
+     0.408618716952598
+    ],
+    "t": 0.9108910558040229
+   },
+   "diff": {
+    "mean": -0.05664551319283663,
+    "med": 0.0,
+    "ci": [
+     -0.33472950540977253,
+     0.2214384790240993
+    ],
+    "t": -0.4114725760994786,
+    "win": 7
+   }
+  },
+  "rejected": {
+   "n": 3,
+   "hedge": {
+    "mean": -0.11507457147959983,
+    "med": 0.01940003475935903,
+    "ci": [
+     -1.1365110863110153,
+     0.9063619433518156
+    ],
+    "t": -0.4844360370687822,
+    "win": 2
+   },
+   "b1": {
+    "mean": 0.08379126541368409,
+    "med": 0.013684744044602182,
+    "ci": [
+     -0.2241166869746316,
+     0.3916992178019998
+    ],
+    "t": 1.1701628310802736,
+    "win": 3
+   },
+   "b2": {
+    "mean": 0.028944151743041064,
+    "med": 0.013684744044602182,
+    "ci": [
+     -0.44493078705524725,
+     0.5028190905413293
+    ],
+    "t": 0.2626428247307138
+   },
+   "diff": {
+    "mean": -0.19886583689328394,
+    "med": -0.014694537305756539,
+    "ci": [
+     -1.0350674332241874,
+     0.6373357594376194
+    ],
+    "t": -1.022627919383605,
+    "win": 1
+   }
+  }
+ },
+ "dumbbell": [
+  {
+   "id": 103,
+   "h": -1.0,
+   "b1": 0.7353579175704987,
+   "label": "Portugal win on 2026-07-02\u2026 \u00d7 Portugal vs. Croatia: O/U \u2026"
+  },
+  {
+   "id": 157,
+   "h": -1.0,
+   "b1": -1.0,
+   "label": "Argentina win on 2026-07-0\u2026 \u00d7 Argentina vs. Cabo Verde e\u2026"
+  },
+  {
+   "id": 126,
+   "h": -1.0,
+   "b1": 0.7353579175704987,
+   "label": "Portugal win on 2026-07-02\u2026 \u00d7 Exact Score: Portugal 1 - \u2026"
+  },
+  {
+   "id": 110,
+   "h": -1.0,
+   "b1": 0.7353579175704987,
+   "label": "Portugal win on 2026-07-02\u2026 \u00d7 Portugal vs. Croatia end i\u2026"
+  },
+  {
+   "id": 40,
+   "h": -1.0,
+   "b1": 0.48920327624720783,
+   "label": "Spain win Group H in WC26? \u00d7 Pablo Fornals be included \u2026"
+  },
+  {
+   "id": 129,
+   "h": -1.0,
+   "b1": 0.7353579175704987,
+   "label": "Portugal win on 2026-07-02\u2026 \u00d7 Exact Score: Portugal 1 - \u2026"
+  },
+  {
+   "id": 156,
+   "h": -1.0,
+   "b1": 0.7353579175704987,
+   "label": "Portugal win on 2026-07-02\u2026 \u00d7 Croatia win on 2026-07-02?"
+  },
+  {
+   "id": 17,
+   "h": -0.4921279837480955,
+   "b1": -1.0,
+   "label": "Macron out by June 30, 202\u2026 \u00d7 Starmer out by June 30, 20\u2026"
+  },
+  {
+   "id": 160,
+   "h": -0.46524064171123003,
+   "b1": -1.0,
+   "label": "Argentina win on 2026-07-0\u2026 \u00d7 Argentina vs. Cabo Verde: \u2026"
+  },
+  {
+   "id": 158,
+   "h": -0.3939393939393939,
+   "b1": -1.0,
+   "label": "Argentina win on 2026-07-0\u2026 \u00d7 Exact Score: Argentina 2 -\u2026"
+  },
+  {
+   "id": 159,
+   "h": -0.3939393939393939,
+   "b1": -1.0,
+   "label": "Argentina win on 2026-07-0\u2026 \u00d7 Argentina vs. Cabo Verde: \u2026"
+  },
+  {
+   "id": 4,
+   "h": -0.32885906040268453,
+   "b1": -1.0,
+   "label": "US-Iran nuclear deal by Ju\u2026 \u00d7  Iran agrees to end enrich\u2026"
+  },
+  {
+   "id": 3,
+   "h": 0.014972453323114143,
+   "b1": 0.016260162601626105,
+   "label": "Macron out by June 30, 202\u2026 \u00d7 no listed leader be out be\u2026"
+  },
+  {
+   "id": 35,
+   "h": 0.16756609985405424,
+   "b1": 0.24223602484472062,
+   "label": "England win Group L in WC2\u2026 \u00d7 Croatia win on 2026-06-17?"
+  },
+  {
+   "id": 8,
+   "h": 0.23676937932157116,
+   "b1": 0.45985401459854014,
+   "label": "Macron out by June 30, 202\u2026 \u00d7 Starmer out by December 31\u2026"
+  },
+  {
+   "id": 42,
+   "h": 0.25705886903380537,
+   "b1": 0.4388489208633095,
+   "label": "Lionel Messi announce his \u2026 \u00d7 Argentina win on 2026-06-1\u2026"
+  },
+  {
+   "id": 130,
+   "h": 0.39677948788577855,
+   "b1": 0.7353579175704987,
+   "label": "Portugal win on 2026-07-02\u2026 \u00d7 Exact Score: Portugal 3 - \u2026"
+  },
+  {
+   "id": 104,
+   "h": 0.39846452141794575,
+   "b1": 0.7353579175704987,
+   "label": "Portugal win on 2026-07-02\u2026 \u00d7 Portugal vs. Croatia: Croa\u2026"
+  },
+  {
+   "id": 154,
+   "h": 0.40243831707401934,
+   "b1": 0.7353579175704987,
+   "label": "Exact Score: Portugal 0 - \u2026 \u00d7 Portugal win on 2026-07-02\u2026"
+  },
+  {
+   "id": 36,
+   "h": 0.40845070422535223,
+   "b1": -1.0,
+   "label": "Uruguay win on 2026-06-15? \u00d7 Saudi Arabia advance to th\u2026"
+  },
+  {
+   "id": 18,
+   "h": 0.5231599886331345,
+   "b1": 0.30718954248366015,
+   "label": "US-Iran nuclear deal befor\u2026 \u00d7  Iran agrees to end enrich\u2026"
+  },
+  {
+   "id": 31,
+   "h": 0.6129032258064517,
+   "b1": 0.8518518518518516,
+   "label": "US strikes Iran by June 30\u2026 \u00d7 USD fall to 1.7M Iranian r\u2026"
+  }
+ ],
+ "scatter": [
+  {
+   "id": 103,
+   "b2": -1.0,
+   "h": -1.0,
+   "cohort": "BOTH",
+   "label": "Portugal win on 2026-07-02? \u00d7 Portugal vs. Croatia: O/U 3.5"
+  },
+  {
+   "id": 17,
+   "b2": -1.0,
+   "h": -0.4921279837480955,
+   "cohort": "BOTH",
+   "label": "Macron out by June 30, 2026? \u00d7 Starmer out by June 30, 2026?"
+  },
+  {
+   "id": 104,
+   "b2": 0.7353579175704987,
+   "h": 0.39846452141794575,
+   "cohort": "BOTH",
+   "label": "Portugal win on 2026-07-02? \u00d7 Portugal vs. Croatia: Croatia \u2026"
+  },
+  {
+   "id": 36,
+   "b2": 1.8169014084507045,
+   "h": 0.40845070422535223,
+   "cohort": "BOTH",
+   "label": "Uruguay win on 2026-06-15? \u00d7 Saudi Arabia advance to the kn\u2026"
+  },
+  {
+   "id": 37,
+   "b2": 0.16949152542372858,
+   "h": 0.27440093512565744,
+   "cohort": "ONE",
+   "label": "Spain win Group H in WC26? \u00d7 Europe win WC26?"
+  },
+  {
+   "id": 157,
+   "b2": -1.0,
+   "h": -1.0,
+   "cohort": "BOTH",
+   "label": "Argentina win on 2026-07-03? \u00d7 Argentina vs. Cabo Verde end i\u2026"
+  },
+  {
+   "id": 158,
+   "b2": -1.0,
+   "h": -0.3939393939393939,
+   "cohort": "BOTH",
+   "label": "Argentina win on 2026-07-03? \u00d7 Exact Score: Argentina 2 - 0 C\u2026"
+  },
+  {
+   "id": 126,
+   "b2": -1.0,
+   "h": -1.0,
+   "cohort": "BOTH",
+   "label": "Portugal win on 2026-07-02? \u00d7 Exact Score: Portugal 1 - 2 Cr\u2026"
+  },
+  {
+   "id": 7,
+   "b2": 0.03809523809523796,
+   "h": 0.02588999106992007,
+   "cohort": "ONE",
+   "label": "Macron out by June 30, 2026? \u00d7 Netanyahu out by end of 2026?"
+  },
+  {
+   "id": 47,
+   "b2": -0.3296119085592769,
+   "h": 0.006334985317677011,
+   "cohort": "ONE",
+   "label": "Lionel Messi be the top goalsc\u2026 \u00d7 Argentina reach the Round of 1\u2026"
+  },
+  {
+   "id": 46,
+   "b2": 0.06483075157773976,
+   "h": 0.15353338821123008,
+   "cohort": "ONE",
+   "label": "England win WC26? \u00d7 England reach the Round of 16 \u2026"
+  },
+  {
+   "id": 19,
+   "b2": 0.17610062893081757,
+   "h": 0.15947888589398018,
+   "cohort": "ONE",
+   "label": "the Iranian regime fall before\u2026 \u00d7 Iran coup attempt by June 30?"
+  },
+  {
+   "id": 10,
+   "b2": 0.4973782771535582,
+   "h": 0.2489392636393103,
+   "cohort": "ONE",
+   "label": "Gustavo Bol\u00edvar win the 2026 C\u2026 \u00d7 Roberto S\u00e1nchez Palomino win t\u2026"
+  },
+  {
+   "id": 44,
+   "b2": 0.0902777777777779,
+   "h": 0.26977657004830935,
+   "cohort": "ONE",
+   "label": "Portugal reach the Round of 16\u2026 \u00d7 Portugal reach the Semifinals \u2026"
+  },
+  {
+   "id": 110,
+   "b2": -1.0,
+   "h": -1.0,
+   "cohort": "BOTH",
+   "label": "Portugal win on 2026-07-02? \u00d7 Portugal vs. Croatia end in a \u2026"
+  },
+  {
+   "id": 64,
+   "b2": 0.04907975460122693,
+   "h": 0.15347069491067633,
+   "cohort": "ONE",
+   "label": "1 Fed rate cut happen in 2026? \u00d7 the Fed decrease interest rate\u2026"
+  },
+  {
+   "id": 51,
+   "b2": -0.0032137118371718953,
+   "h": 0.06982171550998545,
+   "cohort": "ONE",
+   "label": "Brazil win WC26? \u00d7 Neymar play in WC26?"
+  },
+  {
+   "id": 8,
+   "b2": 0.45985401459854014,
+   "h": 0.23676937932157116,
+   "cohort": "BOTH",
+   "label": "Macron out by June 30, 2026? \u00d7 Starmer out by December 31, 20\u2026"
+  },
+  {
+   "id": 40,
+   "b2": -1.0,
+   "h": -1.0,
+   "cohort": "BOTH",
+   "label": "Spain win Group H in WC26? \u00d7 Pablo Fornals be included in S\u2026"
+  },
+  {
+   "id": 38,
+   "b2": -1.0,
+   "h": -0.1964285714285715,
+   "cohort": "ONE",
+   "label": "Portugal win Group K in WC26? \u00d7 Cristiano Ronaldo announce his\u2026"
+  },
+  {
+   "id": 4,
+   "b2": -1.0,
+   "h": -0.32885906040268453,
+   "cohort": "BOTH",
+   "label": "US-Iran nuclear deal by June 3\u2026 \u00d7  Iran agrees to end enrichment\u2026"
+  },
+  {
+   "id": 45,
+   "b2": 0.015072463768115885,
+   "h": 0.1971914042978511,
+   "cohort": "ONE",
+   "label": "Spain win WC26? \u00d7 Spain reach the Round of 16 at\u2026"
+  },
+  {
+   "id": 39,
+   "b2": 0.07526881720430123,
+   "h": -0.011784196049012152,
+   "cohort": "ONE",
+   "label": "Lionel Messi announce his reti\u2026 \u00d7 Cristiano Ronaldo announce his\u2026"
+  },
+  {
+   "id": 159,
+   "b2": -1.0,
+   "h": -0.3939393939393939,
+   "cohort": "BOTH",
+   "label": "Argentina win on 2026-07-03? \u00d7 Argentina vs. Cabo Verde: O/U \u2026"
+  },
+  {
+   "id": 129,
+   "b2": -1.0,
+   "h": -1.0,
+   "cohort": "BOTH",
+   "label": "Portugal win on 2026-07-02? \u00d7 Exact Score: Portugal 1 - 1 Cr\u2026"
+  },
+  {
+   "id": 130,
+   "b2": 0.7353579175704987,
+   "h": 0.39677948788577855,
+   "cohort": "BOTH",
+   "label": "Portugal win on 2026-07-02? \u00d7 Exact Score: Portugal 3 - 0 Cr\u2026"
+  },
+  {
+   "id": 55,
+   "b2": -0.01463140123804163,
+   "h": -0.5073157006190208,
+   "cohort": "ONE",
+   "label": "Spain win WC26? \u00d7 Germany reach the Round of 16 \u2026"
+  },
+  {
+   "id": 3,
+   "b2": 0.016260162601626105,
+   "h": 0.014972453323114143,
+   "cohort": "BOTH",
+   "label": "Macron out by June 30, 2026? \u00d7 no listed leader be out before\u2026"
+  },
+  {
+   "id": 56,
+   "b2": 0.025157232704402288,
+   "h": 0.047337974640971114,
+   "cohort": "ONE",
+   "label": "Brazil reach WC26 final? \u00d7 Uruguay reach the Semifinals a\u2026"
+  },
+  {
+   "id": 31,
+   "b2": -1.0,
+   "h": 0.6129032258064517,
+   "cohort": "BOTH",
+   "label": "US strikes Iran by June 30, 20\u2026 \u00d7 USD fall to 1.7M Iranian rials\u2026"
+  },
+  {
+   "id": 154,
+   "b2": 0.7353579175704987,
+   "h": 0.40243831707401934,
+   "cohort": "BOTH",
+   "label": "Exact Score: Portugal 0 - 0 Cr\u2026 \u00d7 Portugal win on 2026-07-02?"
+  },
+  {
+   "id": 18,
+   "b2": 0.30718954248366015,
+   "h": 0.5231599886331345,
+   "cohort": "BOTH",
+   "label": "US-Iran nuclear deal before 20\u2026 \u00d7  Iran agrees to end enrichment\u2026"
+  },
+  {
+   "id": 160,
+   "b2": -1.0,
+   "h": -0.46524064171123003,
+   "cohort": "BOTH",
+   "label": "Argentina win on 2026-07-03? \u00d7 Argentina vs. Cabo Verde: Arge\u2026"
+  },
+  {
+   "id": 21,
+   "b2": -0.011049723756906049,
+   "h": 0.15236987496365229,
+   "cohort": "ONE",
+   "label": "Netflix close Warner Bros. acq\u2026 \u00d7 No listed company closes Warne\u2026"
+  },
+  {
+   "id": 50,
+   "b2": 0.025157232704402288,
+   "h": 0.08400718778077254,
+   "cohort": "ONE",
+   "label": "Neymar play in WC26? \u00d7 Brazil reach WC26 final?"
+  },
+  {
+   "id": 24,
+   "b2": 0.4864864864864862,
+   "h": -0.2567567567567569,
+   "cohort": "ONE",
+   "label": "US strikes Iran by June 30, 20\u2026 \u00d7 Strait of Hormuz traffic retur\u2026"
+  },
+  {
+   "id": 42,
+   "b2": 0.4388489208633095,
+   "h": 0.25705886903380537,
+   "cohort": "BOTH",
+   "label": "Lionel Messi announce his reti\u2026 \u00d7 Argentina win on 2026-06-16?"
+  },
+  {
+   "id": 35,
+   "b2": 0.24223602484472062,
+   "h": 0.16756609985405424,
+   "cohort": "BOTH",
+   "label": "England win Group L in WC26? \u00d7 Croatia win on 2026-06-17?"
+  },
+  {
+   "id": 28,
+   "b2": 0.20264582080577265,
+   "h": -0.06351225443227854,
+   "cohort": "ONE",
+   "label": "Anthropic have the best AI mod\u2026 \u00d7 Google have a #1 AI model by D\u2026"
+  },
+  {
+   "id": 5,
+   "b2": 0.058201058201058364,
+   "h": 0.10272016100236969,
+   "cohort": "ONE",
+   "label": "the Iranian regime fall before\u2026 \u00d7 the Iranian regime fall by Jun\u2026"
+  },
+  {
+   "id": 156,
+   "b2": -1.0,
+   "h": -1.0,
+   "cohort": "BOTH",
+   "label": "Portugal win on 2026-07-02? \u00d7 Croatia win on 2026-07-02?"
+  }
+ ],
+ "cushion": {
+  "n": 14,
+  "mean": 0.38159772718836305,
+  "lo": 0.0,
+  "hi": 1.6129032258064517
+ },
+ "giveup": {
+  "n": 4,
+  "mean": -0.6042105326397762,
+  "lo": -1.4084507042253522,
+  "hi": -0.3329196004964794
+ },
+ "decomp": {
+  "b1": 0.07674123336613209,
+  "b2": -0.34148346242936106,
+  "h": -0.2570701557802532,
+  "direction": -0.41822469579549315,
+  "overlay": 0.08441330664910784
+ },
+ "storedVs": {
+  "rows": [
+   {
+    "id": 102,
+    "stored": -0.5,
+    "corrected": -1.0,
+    "dec": "unreviewed"
+   },
+   {
+    "id": 103,
+    "stored": -0.5,
+    "corrected": -1.0,
+    "dec": "approved"
+   },
+   {
+    "id": 17,
+    "stored": 0.17504861945521422,
+    "corrected": -0.4921279837480955,
+    "dec": "approved"
+   },
+   {
+    "id": 104,
+    "stored": 0.030785562632696384,
+    "corrected": 0.39846452141794575,
+    "dec": "approved"
+   },
+   {
+    "id": 36,
+    "stored": -0.005747126436781602,
+    "corrected": 0.40845070422535223,
+    "dec": "approved"
+   },
+   {
+    "id": 37,
+    "stored": 0.11665692577440079,
+    "corrected": 0.27440093512565744,
+    "dec": "approved"
+   },
+   {
+    "id": 157,
+    "stored": -0.5,
+    "corrected": -1.0,
+    "dec": "approved"
+   },
+   {
+    "id": 124,
+    "stored": 0.0002501250625311924,
+    "corrected": 0.16250178069167032,
+    "dec": "unreviewed"
+   },
+   {
+    "id": 125,
+    "stored": 0.0002501250625311924,
+    "corrected": 0.0005002501250623848,
+    "dec": "unreviewed"
+   },
+   {
+    "id": 9,
+    "stored": 0.0178766499979347,
+    "corrected": 0.01940003475935903,
+    "dec": "rejected"
+   },
+   {
+    "id": 158,
+    "stored": -0.3939393939393939,
+    "corrected": -0.3939393939393939,
+    "dec": "approved"
+   },
+   {
+    "id": 7,
+    "stored": -0.029785436729177273,
+    "corrected": 0.02588999106992007,
+    "dec": "approved"
+   },
+   {
+    "id": 47,
+    "stored": -0.010145610110286918,
+    "corrected": 0.006334985317677011,
+    "dec": "approved"
+   },
+   {
+    "id": 46,
+    "stored": 0.14777245628476643,
+    "corrected": 0.15353338821123008,
+    "dec": "approved"
+   },
+   {
+    "id": 19,
+    "stored": 0.07259658580413297,
+    "corrected": 0.15947888589398018,
+    "dec": "approved"
+   },
+   {
+    "id": 10,
+    "stored": 0.04794007490636709,
+    "corrected": 0.2489392636393103,
+    "dec": "approved"
+   },
+   {
+    "id": 141,
+    "stored": 0.0002501250625311924,
+    "corrected": 0.0010012517525662679,
+    "dec": "unreviewed"
+   },
+   {
+    "id": 142,
+    "stored": 0.0002501250625311924,
+    "corrected": -0.043310480998074885,
+    "dec": "unreviewed"
+   },
+   {
+    "id": 44,
+    "stored": 0.27672101449275377,
+    "corrected": 0.26977657004830935,
+    "dec": "approved"
+   },
+   {
+    "id": 27,
+    "stored": 0.0,
+    "corrected": 0.21229932772491833,
+    "dec": "rejected"
+   },
+   {
+    "id": 34,
+    "stored": 0.0,
+    "corrected": -0.5769230769230769,
+    "dec": "rejected"
+   },
+   {
+    "id": 8,
+    "stored": 0.04004424696911957,
+    "corrected": 0.23676937932157116,
+    "dec": "approved"
+   },
+   {
+    "id": 40,
+    "stored": -0.018181818181818188,
+    "corrected": -1.0,
+    "dec": "approved"
+   },
+   {
+    "id": 38,
+    "stored": 0.1071428571428571,
+    "corrected": -0.1964285714285715,
+    "dec": "approved"
+   },
+   {
+    "id": 4,
+    "stored": 0.053869060847148764,
+    "corrected": -0.32885906040268453,
+    "dec": "approved"
+   },
+   {
+    "id": 45,
+    "stored": 0.19487256371814088,
+    "corrected": 0.1971914042978511,
+    "dec": "approved"
+   },
+   {
+    "id": 147,
+    "stored": -0.5,
+    "corrected": 0.40845070422535223,
+    "dec": "unreviewed"
+   },
+   {
+    "id": 151,
+    "stored": -0.5,
+    "corrected": -0.24812030075187974,
+    "dec": "unreviewed"
+   },
+   {
+    "id": 159,
+    "stored": -0.3939393939393939,
+    "corrected": -0.3939393939393939,
+    "dec": "approved"
+   },
+   {
+    "id": 55,
+    "stored": -0.5007853563485045,
+    "corrected": -0.5073157006190208,
+    "dec": "approved"
+   },
+   {
+    "id": 3,
+    "stored": 0.006588950836289964,
+    "corrected": 0.014972453323114143,
+    "dec": "approved"
+   },
+   {
+    "id": 56,
+    "stored": 0.0,
+    "corrected": 0.047337974640971114,
+    "dec": "approved"
+   },
+   {
+    "id": 31,
+    "stored": 0.0,
+    "corrected": 0.6129032258064517,
+    "dec": "approved"
+   },
+   {
+    "id": 18,
+    "stored": 0.16524580846831494,
+    "corrected": 0.5231599886331345,
+    "dec": "approved"
+   },
+   {
+    "id": 160,
+    "stored": -0.46524064171123003,
+    "corrected": -0.46524064171123003,
+    "dec": "approved"
+   },
+   {
+    "id": 24,
+    "stored": -0.02702702702702703,
+    "corrected": -0.2567567567567569,
+    "dec": "approved"
+   },
+   {
+    "id": 42,
+    "stored": 0.0,
+    "corrected": 0.25705886903380537,
+    "dec": "approved"
+   },
+   {
+    "id": 35,
+    "stored": 0.005464480874316946,
+    "corrected": 0.16756609985405424,
+    "dec": "approved"
+   },
+   {
+    "id": 28,
+    "stored": -0.07201337447879846,
+    "corrected": -0.06351225443227854,
+    "dec": "approved"
+   },
+   {
+    "id": 5,
+    "stored": 0.055063784204888555,
+    "corrected": 0.10272016100236969,
+    "dec": "approved"
+   }
+  ],
+  "stored": -0.0725528759060736,
+  "corrected": -0.07643428663772057,
+  "n": 40
+ },
+ "cumulative": [
+  {
+   "t": "2026-04-27",
+   "h": -49.2,
+   "b1": -100.0,
+   "id": 17
+  },
+  {
+   "t": "2026-04-27",
+   "h": -24.3,
+   "b1": -50.3,
+   "id": 10
+  },
+  {
+   "t": "2026-04-27",
+   "h": -8.4,
+   "b1": -32.7,
+   "id": 19
+  },
+  {
+   "t": "2026-04-27",
+   "h": 43.9,
+   "b1": -1.9,
+   "id": 18
+  },
+  {
+   "t": "2026-05-06",
+   "h": 45.4,
+   "b1": -0.3,
+   "id": 3
+  },
+  {
+   "t": "2026-05-06",
+   "h": 12.6,
+   "b1": -100.3,
+   "id": 4
+  },
+  {
+   "t": "2026-05-06",
+   "h": 22.8,
+   "b1": -94.5,
+   "id": 5
+  },
+  {
+   "t": "2026-05-06",
+   "h": 25.4,
+   "b1": -90.7,
+   "id": 7
+  },
+  {
+   "t": "2026-05-06",
+   "h": 49.1,
+   "b1": -44.7,
+   "id": 8
+  },
+  {
+   "t": "2026-06-19",
+   "h": 64.3,
+   "b1": -45.8,
+   "id": 21
+  },
+  {
+   "t": "2026-06-19",
+   "h": 38.7,
+   "b1": -56.8,
+   "id": 24
+  },
+  {
+   "t": "2026-06-19",
+   "h": 32.3,
+   "b1": -36.6,
+   "id": 28
+  },
+  {
+   "t": "2026-06-19",
+   "h": 93.6,
+   "b1": 48.6,
+   "id": 31
+  },
+  {
+   "t": "2026-06-19",
+   "h": 110.4,
+   "b1": 72.8,
+   "id": 35
+  },
+  {
+   "t": "2026-06-19",
+   "h": 151.2,
+   "b1": -27.2,
+   "id": 36
+  },
+  {
+   "t": "2026-06-19",
+   "h": 178.6,
+   "b1": -34.3,
+   "id": 37
+  },
+  {
+   "t": "2026-06-19",
+   "h": 159.0,
+   "b1": 49.2,
+   "id": 38
+  },
+  {
+   "t": "2026-06-19",
+   "h": 157.8,
+   "b1": 56.8,
+   "id": 39
+  },
+  {
+   "t": "2026-06-19",
+   "h": 57.8,
+   "b1": 105.7,
+   "id": 40
+  },
+  {
+   "t": "2026-06-19",
+   "h": 83.5,
+   "b1": 149.6,
+   "id": 42
+  },
+  {
+   "t": "2026-06-29",
+   "h": 110.5,
+   "b1": 158.6,
+   "id": 44
+  },
+  {
+   "t": "2026-06-29",
+   "h": 130.2,
+   "b1": 160.1,
+   "id": 45
+  },
+  {
+   "t": "2026-06-29",
+   "h": 145.6,
+   "b1": 166.6,
+   "id": 46
+  },
+  {
+   "t": "2026-06-29",
+   "h": 146.2,
+   "b1": 133.6,
+   "id": 47
+  },
+  {
+   "t": "2026-06-29",
+   "h": 154.6,
+   "b1": 136.1,
+   "id": 50
+  },
+  {
+   "t": "2026-06-29",
+   "h": 161.6,
+   "b1": 135.8,
+   "id": 51
+  },
+  {
+   "t": "2026-06-29",
+   "h": 110.9,
+   "b1": 134.3,
+   "id": 55
+  },
+  {
+   "t": "2026-06-29",
+   "h": 115.6,
+   "b1": 136.9,
+   "id": 56
+  },
+  {
+   "t": "2026-07-02",
+   "h": 130.9,
+   "b1": 141.8,
+   "id": 64
+  },
+  {
+   "t": "2026-07-03",
+   "h": 30.9,
+   "b1": 215.3,
+   "id": 103
+  },
+  {
+   "t": "2026-07-03",
+   "h": 70.8,
+   "b1": 288.8,
+   "id": 104
+  },
+  {
+   "t": "2026-07-03",
+   "h": -29.2,
+   "b1": 362.4,
+   "id": 126
+  },
+  {
+   "t": "2026-07-03",
+   "h": -129.2,
+   "b1": 435.9,
+   "id": 110
+  },
+  {
+   "t": "2026-07-03",
+   "h": -229.2,
+   "b1": 509.5,
+   "id": 129
+  },
+  {
+   "t": "2026-07-03",
+   "h": -189.5,
+   "b1": 583.0,
+   "id": 130
+  },
+  {
+   "t": "2026-07-03",
+   "h": -149.3,
+   "b1": 656.5,
+   "id": 154
+  },
+  {
+   "t": "2026-07-03",
+   "h": -249.3,
+   "b1": 730.1,
+   "id": 156
+  },
+  {
+   "t": "2026-07-03",
+   "h": -349.3,
+   "b1": 630.1,
+   "id": 157
+  },
+  {
+   "t": "2026-07-03",
+   "h": -388.7,
+   "b1": 530.1,
+   "id": 158
+  },
+  {
+   "t": "2026-07-03",
+   "h": -428.1,
+   "b1": 430.1,
+   "id": 159
+  },
+  {
+   "t": "2026-07-03",
+   "h": -474.6,
+   "b1": 330.1,
+   "id": 160
+  }
+ ],
+ "events": {
+  "bars": [
+   {
+    "label": "Portugal win on 2026-07-02?",
+    "n": 8,
+    "mean": -0.475289709202782
+   },
+   {
+    "label": "Macron out by June 30, 2026?",
+    "n": 4,
+    "mean": -0.05362404000837254
+   },
+   {
+    "label": "Argentina win on 2026-07-03?",
+    "n": 4,
+    "mean": -0.5632798573975044
+   },
+   {
+    "label": "Brazil win WC26?",
+    "n": 3,
+    "mean": 0.06705562597724303
+   },
+   {
+    "label": "Lionel Messi announce his retireme\u2026",
+    "n": 3,
+    "mean": 0.016282033852073902
+   },
+   {
+    "label": "Spain win Group H in WC26?",
+    "n": 2,
+    "mean": -0.3627995324371713
+   },
+   {
+    "label": "the Iranian regime fall before 202\u2026",
+    "n": 2,
+    "mean": 0.13109952344817494
+   },
+   {
+    "label": "US-Iran nuclear deal by June 30?",
+    "n": 2,
+    "mean": 0.09715046411522499
+   },
+   {
+    "label": "Spain win WC26?",
+    "n": 2,
+    "mean": -0.15506214816058483
+   }
+  ],
+  "nClusters": 19,
+  "nRows": 41
+ },
+ "runLevel": {
+  "rows": [
+   {
+    "run": "604cfd13",
+    "n": 8,
+    "h": -0.475289709202782,
+    "d1": -1.2106476267732809
+   },
+   {
+    "run": "4ff79068",
+    "n": 8,
+    "h": 0.040085940648471985,
+    "d1": 0.055956136036228524
+   },
+   {
+    "run": "3cae96cd",
+    "n": 7,
+    "h": -0.01439087989124491,
+    "d1": -0.158604799700536
+   },
+   {
+    "run": "85df283b",
+    "n": 4,
+    "h": -0.05362404000837254,
+    "d1": 0.06782360616777641
+   },
+   {
+    "run": "8b5f5ac1",
+    "n": 4,
+    "h": -0.5632798573975044,
+    "d1": 0.43672014260249553
+   },
+   {
+    "run": "57d3eaac",
+    "n": 4,
+    "h": 0.11412499378169996,
+    "d1": 0.22875218637781594
+   },
+   {
+    "run": "8326ff6c",
+    "n": 2,
+    "h": 0.1780732345248474,
+    "d1": -0.19263796747469808
+   },
+   {
+    "run": "6914d102",
+    "n": 2,
+    "h": 0.044428810265686874,
+    "d1": -0.051369238258746425
+   },
+   {
+    "run": "393be71e",
+    "n": 1,
+    "h": 0.2489392636393103,
+    "d1": -0.2484390135142479
+   },
+   {
+    "run": "7eeae538",
+    "n": 1,
+    "h": 0.15347069491067633,
+    "d1": 0.1043909403094494
+   }
+  ],
+  "hMean": -0.0327461548729211,
+  "hT": -0.3797030492706174,
+  "dMean": -0.09680556342277435,
+  "dT": -0.6922023473155828
+ },
+ "table": [
+  {
+   "id": 103,
+   "cohort": "BOTH",
+   "h": -1.0,
+   "b1": 0.7353579175704987,
+   "b2": -1.0,
+   "legs": "NO/YES",
+   "ea": 0.57625,
+   "eb": 0.29125,
+   "ta": "Will Portugal win on 2026-07-02?",
+   "tb": "Portugal vs. Croatia: O/U 3.5"
+  },
+  {
+   "id": 157,
+   "cohort": "BOTH",
+   "h": -1.0,
+   "b1": -1.0,
+   "b2": -1.0,
+   "legs": "YES/NO",
+   "ea": 0.855,
+   "eb": 0.105,
+   "ta": "Will Argentina win on 2026-07-03?",
+   "tb": "Will Argentina vs. Cabo Verde end in a draw?"
+  },
+  {
+   "id": 126,
+   "cohort": "BOTH",
+   "h": -1.0,
+   "b1": 0.7353579175704987,
+   "b2": -1.0,
+   "legs": "NO/YES",
+   "ea": 0.57625,
+   "eb": 0.055,
+   "ta": "Will Portugal win on 2026-07-02?",
+   "tb": "Exact Score: Portugal 1 - 2 Croatia?"
+  },
+  {
+   "id": 110,
+   "cohort": "BOTH",
+   "h": -1.0,
+   "b1": 0.7353579175704987,
+   "b2": -1.0,
+   "legs": "NO/YES",
+   "ea": 0.57625,
+   "eb": 0.26375,
+   "ta": "Will Portugal win on 2026-07-02?",
+   "tb": "Will Portugal vs. Croatia end in a draw?"
+  },
+  {
+   "id": 40,
+   "cohort": "BOTH",
+   "h": -1.0,
+   "b1": 0.48920327624720783,
+   "b2": -1.0,
+   "legs": "NO/YES",
+   "ea": 0.725,
+   "eb": 0.3285,
+   "ta": "Will Spain win Group H in the 2026 FIFA World Cup?",
+   "tb": "Will Pablo Fornals be included in Spain's official 2026 World Cup squad list?"
+  },
+  {
+   "id": 129,
+   "cohort": "BOTH",
+   "h": -1.0,
+   "b1": 0.7353579175704987,
+   "b2": -1.0,
+   "legs": "NO/YES",
+   "ea": 0.57625,
+   "eb": 0.135,
+   "ta": "Will Portugal win on 2026-07-02?",
+   "tb": "Exact Score: Portugal 1 - 1 Croatia?"
+  },
+  {
+   "id": 156,
+   "cohort": "BOTH",
+   "h": -1.0,
+   "b1": 0.7353579175704987,
+   "b2": -1.0,
+   "legs": "NO/YES",
+   "ea": 0.57625,
+   "eb": 0.16375,
+   "ta": "Will Portugal win on 2026-07-02?",
+   "tb": "Will Croatia win on 2026-07-02?"
+  },
+  {
+   "id": 55,
+   "cohort": "ONE",
+   "h": -0.5073157006190208,
+   "b1": -0.01463140123804163,
+   "b2": -0.01463140123804163,
+   "legs": "NO/YES",
+   "ea": 0.1115,
+   "eb": 0.735,
+   "ta": "Will Spain win the 2026 FIFA World Cup?",
+   "tb": "Will Germany reach the Round of 16 at the 2026 FIFA World Cup?"
+  },
+  {
+   "id": 17,
+   "cohort": "BOTH",
+   "h": -0.4921279837480955,
+   "b1": -1.0,
+   "b2": -1.0,
+   "legs": "NO/NO",
+   "ea": 0.0155,
+   "eb": 0.385,
+   "ta": "Macron out by June 30, 2026?",
+   "tb": "Starmer out by June 30, 2026?"
+  },
+  {
+   "id": 160,
+   "cohort": "BOTH",
+   "h": -0.46524064171123003,
+   "b1": -1.0,
+   "b2": -1.0,
+   "legs": "YES/YES",
+   "ea": 0.855,
+   "eb": 0.935,
+   "ta": "Will Argentina win on 2026-07-03?",
+   "tb": "Argentina vs. Cabo Verde: Argentina O/U 0.5"
+  },
+  {
+   "id": 158,
+   "cohort": "BOTH",
+   "h": -0.3939393939393939,
+   "b1": -1.0,
+   "b2": -1.0,
+   "legs": "YES/NO",
+   "ea": 0.855,
+   "eb": 0.175,
+   "ta": "Will Argentina win on 2026-07-03?",
+   "tb": "Exact Score: Argentina 2 - 0 Cabo Verde?"
+  },
+  {
+   "id": 159,
+   "cohort": "BOTH",
+   "h": -0.3939393939393939,
+   "b1": -1.0,
+   "b2": -1.0,
+   "legs": "YES/YES",
+   "ea": 0.855,
+   "eb": 0.825,
+   "ta": "Will Argentina win on 2026-07-03?",
+   "tb": "Argentina vs. Cabo Verde: O/U 1.5"
+  },
+  {
+   "id": 4,
+   "cohort": "BOTH",
+   "h": -0.32885906040268453,
+   "b1": -1.0,
+   "b2": -1.0,
+   "legs": "NO/NO",
+   "ea": 0.245,
+   "eb": 0.255,
+   "ta": "US-Iran nuclear deal by June 30?",
+   "tb": " Iran agrees to end enrichment of uranium by June 30?"
+  },
+  {
+   "id": 24,
+   "cohort": "ONE",
+   "h": -0.2567567567567569,
+   "b1": -0.11042944785276065,
+   "b2": 0.4864864864864862,
+   "legs": "NO/NO",
+   "ea": 0.54,
+   "eb": 0.815,
+   "ta": "US strikes Iran by June 30, 2026?",
+   "tb": "Strait of Hormuz traffic returns to normal by December 31?"
+  },
+  {
+   "id": 38,
+   "cohort": "ONE",
+   "h": -0.1964285714285715,
+   "b1": 0.8348623853211012,
+   "b2": -1.0,
+   "legs": "YES/YES",
+   "ea": 0.455,
+   "eb": 0.14,
+   "ta": "Will Portugal win Group K in the 2026 FIFA World Cup?",
+   "tb": "Will Cristiano Ronaldo announce his retirement in 2026?"
+  },
+  {
+   "id": 28,
+   "cohort": "ONE",
+   "h": -0.06351225443227854,
+   "b1": 0.20264582080577265,
+   "b2": 0.20264582080577265,
+   "legs": "YES/YES",
+   "ea": 0.8315,
+   "eb": 0.455,
+   "ta": "Will Anthropic have the best AI model at the end of June 2026?",
+   "tb": "Will Google have a #1 AI model by December 31, 2026?"
+  },
+  {
+   "id": 39,
+   "cohort": "ONE",
+   "h": -0.011784196049012152,
+   "b1": 0.07526881720430123,
+   "b2": 0.07526881720430123,
+   "legs": "NO/NO",
+   "ea": 0.07,
+   "eb": 0.14,
+   "ta": "Will Lionel Messi announce his retirement in 2026?",
+   "tb": "Will Cristiano Ronaldo announce his retirement in 2026?"
+  },
+  {
+   "id": 47,
+   "cohort": "ONE",
+   "h": 0.006334985317677011,
+   "b1": -0.3296119085592769,
+   "b2": -0.3296119085592769,
+   "legs": "NO/YES",
+   "ea": 0.0595,
+   "eb": 0.745,
+   "ta": "Will Lionel Messi be the top goalscorer at the 2026 FIFA World Cup?",
+   "tb": "Will Argentina reach the Round of 16 at the 2026 FIFA World Cup?"
+  },
+  {
+   "id": 3,
+   "cohort": "BOTH",
+   "h": 0.014972453323114143,
+   "b1": 0.016260162601626105,
+   "b2": 0.016260162601626105,
+   "legs": "NO/NO",
+   "ea": 0.0135,
+   "eb": 0.016,
+   "ta": "Macron out by June 30, 2026?",
+   "tb": "Will no listed leader be out before 2027?"
+  },
+  {
+   "id": 7,
+   "cohort": "ONE",
+   "h": 0.02588999106992007,
+   "b1": 0.03809523809523796,
+   "b2": 0.03809523809523796,
+   "legs": "NO/NO",
+   "ea": 0.0135,
+   "eb": 0.475,
+   "ta": "Macron out by June 30, 2026?",
+   "tb": "Netanyahu out by end of 2026?"
+  },
+  {
+   "id": 56,
+   "cohort": "ONE",
+   "h": 0.047337974640971114,
+   "b1": 0.025157232704402288,
+   "b2": 0.025157232704402288,
+   "legs": "NO/NO",
+   "ea": 0.205,
+   "eb": 0.065,
+   "ta": "Will Brazil reach the 2026 FIFA World Cup final?",
+   "tb": "Will Uruguay reach the Semifinals at the 2026 FIFA World Cup?"
+  },
+  {
+   "id": 51,
+   "cohort": "ONE",
+   "h": 0.06982171550998545,
+   "b1": -0.0032137118371718953,
+   "b2": -0.0032137118371718953,
+   "legs": "NO/YES",
+   "ea": 0.0665,
+   "eb": 0.875,
+   "ta": "Will Brazil win the 2026 FIFA World Cup?",
+   "tb": "Will Neymar play in the 2026 FIFA World Cup?"
+  },
+  {
+   "id": 50,
+   "cohort": "ONE",
+   "h": 0.08400718778077254,
+   "b1": 0.025157232704402288,
+   "b2": 0.025157232704402288,
+   "legs": "YES/NO",
+   "ea": 0.875,
+   "eb": 0.205,
+   "ta": "Will Neymar play in the 2026 FIFA World Cup?",
+   "tb": "Will Brazil reach the 2026 FIFA World Cup final?"
+  },
+  {
+   "id": 5,
+   "cohort": "ONE",
+   "h": 0.10272016100236969,
+   "b1": 0.058201058201058364,
+   "b2": 0.058201058201058364,
+   "legs": "NO/NO",
+   "ea": 0.185,
+   "eb": 0.055,
+   "ta": "Will the Iranian regime fall before 2027?",
+   "tb": "Will the Iranian regime fall by June 30?"
+  },
+  {
+   "id": 21,
+   "cohort": "ONE",
+   "h": 0.15236987496365229,
+   "b1": -0.011049723756906049,
+   "b2": -0.011049723756906049,
+   "legs": "NO/NO",
+   "ea": 0.24,
+   "eb": 0.095,
+   "ta": "Will Netflix close Warner Bros. acquisition by end of 2026?  ",
+   "tb": "No listed company closes Warner Bros acquisition by June 30, 2027"
+  },
+  {
+   "id": 64,
+   "cohort": "ONE",
+   "h": 0.15347069491067633,
+   "b1": 0.04907975460122693,
+   "b2": 0.04907975460122693,
+   "legs": "NO/NO",
+   "ea": 0.185,
+   "eb": 0.205,
+   "ta": "Will 1 Fed rate cut happen in 2026?",
+   "tb": "Will the Fed decrease interest rates by 25 bps after the September 2026 meeting?"
+  },
+  {
+   "id": 46,
+   "cohort": "ONE",
+   "h": 0.15353338821123008,
+   "b1": 0.06483075157773976,
+   "b2": 0.06483075157773976,
+   "legs": "NO/YES",
+   "ea": 0.1285,
+   "eb": 0.805,
+   "ta": "Will England win the 2026 FIFA World Cup?",
+   "tb": "Will England reach the Round of 16 at the 2026 FIFA World Cup?"
+  },
+  {
+   "id": 19,
+   "cohort": "ONE",
+   "h": 0.15947888589398018,
+   "b1": 0.17610062893081757,
+   "b2": 0.17610062893081757,
+   "legs": "NO/NO",
+   "ea": 0.205,
+   "eb": 0.125,
+   "ta": "Will the Iranian regime fall before 2027?",
+   "tb": "Iran coup attempt by June 30?"
+  },
+  {
+   "id": 35,
+   "cohort": "BOTH",
+   "h": 0.16756609985405424,
+   "b1": 0.24223602484472062,
+   "b2": 0.24223602484472062,
+   "legs": "YES/NO",
+   "ea": 0.915,
+   "eb": 0.195,
+   "ta": "Will England win Group L in the 2026 FIFA World Cup?",
+   "tb": "Will Croatia win on 2026-06-17?"
+  },
+  {
+   "id": 45,
+   "cohort": "ONE",
+   "h": 0.1971914042978511,
+   "b1": 0.015072463768115885,
+   "b2": 0.015072463768115885,
+   "legs": "NO/YES",
+   "ea": 0.1375,
+   "eb": 0.725,
+   "ta": "Will Spain win the 2026 FIFA World Cup?",
+   "tb": "Will Spain reach the Round of 16 at the 2026 FIFA World Cup?"
+  },
+  {
+   "id": 8,
+   "cohort": "BOTH",
+   "h": 0.23676937932157116,
+   "b1": 0.45985401459854014,
+   "b2": 0.45985401459854014,
+   "legs": "NO/YES",
+   "ea": 0.0135,
+   "eb": 0.685,
+   "ta": "Macron out by June 30, 2026?",
+   "tb": "Starmer out by December 31, 2026?"
+  },
+  {
+   "id": 10,
+   "cohort": "ONE",
+   "h": 0.2489392636393103,
+   "b1": 0.4973782771535582,
+   "b2": 0.4973782771535582,
+   "legs": "NO/NO",
+   "ea": 0.0005,
+   "eb": 0.3325,
+   "ta": "Will Gustavo Bol\u00edvar win the 2026 Colombian presidential election?",
+   "tb": "Will Roberto S\u00e1nchez Palomino win the 2026 Peruvian presidential election?"
+  },
+  {
+   "id": 42,
+   "cohort": "BOTH",
+   "h": 0.25705886903380537,
+   "b1": 0.4388489208633095,
+   "b2": 0.4388489208633095,
+   "legs": "NO/YES",
+   "ea": 0.07,
+   "eb": 0.695,
+   "ta": "Will Lionel Messi announce his retirement in 2026?",
+   "tb": "Will Argentina win on 2026-06-16?"
+  },
+  {
+   "id": 44,
+   "cohort": "ONE",
+   "h": 0.26977657004830935,
+   "b1": 0.0902777777777779,
+   "b2": 0.0902777777777779,
+   "legs": "YES/NO",
+   "ea": 0.69,
+   "eb": 0.28,
+   "ta": "Will Portugal reach the Round of 16 at the 2026 FIFA World Cup?",
+   "tb": "Will Portugal reach the Semifinals at the 2026 FIFA World Cup?"
+  },
+  {
+   "id": 37,
+   "cohort": "ONE",
+   "h": 0.27440093512565744,
+   "b1": -0.07092198581560272,
+   "b2": 0.16949152542372858,
+   "legs": "YES/NO",
+   "ea": 0.725,
+   "eb": 0.705,
+   "ta": "Will Spain win Group H in the 2026 FIFA World Cup?",
+   "tb": "Will Europe win the 2026 FIFA World Cup?"
+  },
+  {
+   "id": 130,
+   "cohort": "BOTH",
+   "h": 0.39677948788577855,
+   "b1": 0.7353579175704987,
+   "b2": 0.7353579175704987,
+   "legs": "YES/NO",
+   "ea": 0.57625,
+   "eb": 0.055,
+   "ta": "Will Portugal win on 2026-07-02?",
+   "tb": "Exact Score: Portugal 3 - 0 Croatia?"
+  },
+  {
+   "id": 104,
+   "cohort": "BOTH",
+   "h": 0.39846452141794575,
+   "b1": 0.7353579175704987,
+   "b2": 0.7353579175704987,
+   "legs": "YES/NO",
+   "ea": 0.57625,
+   "eb": 0.058,
+   "ta": "Will Portugal win on 2026-07-02?",
+   "tb": "Portugal vs. Croatia: Croatia O/U 2.5"
+  },
+  {
+   "id": 154,
+   "cohort": "BOTH",
+   "h": 0.40243831707401934,
+   "b1": 0.7353579175704987,
+   "b2": 0.7353579175704987,
+   "legs": "NO/YES",
+   "ea": 0.065,
+   "eb": 0.57625,
+   "ta": "Exact Score: Portugal 0 - 0 Croatia?",
+   "tb": "Will Portugal win on 2026-07-02?"
+  },
+  {
+   "id": 36,
+   "cohort": "BOTH",
+   "h": 0.40845070422535223,
+   "b1": -1.0,
+   "b2": 1.8169014084507045,
+   "legs": "NO/YES",
+   "ea": 0.645,
+   "eb": 0.435,
+   "ta": "Will Uruguay win on 2026-06-15?",
+   "tb": "Will Saudi Arabia advance to the knockout stages at the 2026 FIFA World Cup?"
+  },
+  {
+   "id": 18,
+   "cohort": "BOTH",
+   "h": 0.5231599886331345,
+   "b1": 0.30718954248366015,
+   "b2": 0.30718954248366015,
+   "legs": "YES/NO",
+   "ea": 0.575,
+   "eb": 0.235,
+   "ta": "US-Iran nuclear deal before 2027?",
+   "tb": " Iran agrees to end enrichment of uranium by June 30?"
+  },
+  {
+   "id": 31,
+   "cohort": "BOTH",
+   "h": 0.6129032258064517,
+   "b1": 0.8518518518518516,
+   "b2": -1.0,
+   "legs": "NO/YES",
+   "ea": 0.54,
+   "eb": 0.31,
+   "ta": "US strikes Iran by June 30, 2026?",
+   "tb": "Will USD fall to 1.7M Iranian rials by June 30?"
+  }
+ ],
+ "funnel": {
+  "total": 134,
+  "approved": 83,
+  "unreviewed": 48,
+  "rejected": 3,
+  "settledLegs": 66,
+  "dbClosed": 23,
+  "pairs": 129,
+  "markets": 171,
+  "runs": 22
+ }
+};
+
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const pct = (x, d=1) => (x>0?"+":"") + (100*x).toFixed(d) + "%";
+const pp  = (x, d=1) => (x>0?"+":"") + (100*x).toFixed(d) + "pp";
+const S = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent){
+  const e = document.createElementNS(S, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const tip = document.getElementById("tip");
+function showTip(ev, rows){
+  tip.style.display = "block";
+  tip.replaceChildren();
+  rows.forEach(([color, label, value, strong]) => {
+    const r = document.createElement("div"); r.className = "row";
+    if (color){ const k = document.createElement("span"); k.className = "k"; k.style.background = color; r.appendChild(k); }
+    if (value !== undefined){
+      const v = document.createElement("span"); v.className = "v"; v.textContent = value; r.appendChild(v);
+    }
+    const l = document.createElement("span"); l.textContent = label; if (strong) l.className = "v";
+    r.appendChild(l);
+    tip.appendChild(r);
+  });
+  moveTip(ev);
+}
+function moveTip(ev){
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = ev.clientX + 14, y = ev.clientY + 12;
+  if (x + w > innerWidth - 8) x = ev.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = ev.clientY - h - 12;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+function hideTip(){ tip.style.display = "none"; }
+
+/* ── KPI row ─────────────────────────────────────────── */
+(function(){
+  const c = DATA.cohorts["Fully settled (both legs 0/1)"];
+  const k = [
+    ["Smart Hedge, settled mean", pct(c.hedge.mean), `n=${c.n} · median ${pct(c.hedge.med)} · won ${c.hedge.win}/${c.n}`, c.hedge.mean],
+    ["Naive favorite, same markets", pct(c.b1.mean), `n=${c.n} · won ${c.b1.win}/${c.n}`, c.b1.mean],
+    ["Paired gap, hedge − favorite", pp(c.diff.mean), `t=${c.diff.t.toFixed(2)} · CI [${pp(c.diff.ci[0],0)}, ${pp(c.diff.ci[1],0)}]`, c.diff.mean],
+    ["Loss cushion when leg blows up", pp(DATA.cushion.mean), `${DATA.cushion.n}/${DATA.cushion.n} cases helped · worst ±0`, DATA.cushion.mean],
+  ];
+  document.getElementById("kpis").innerHTML = k.map(([l,v,s,raw]) =>
+    `<div class="kpi"><div class="lbl">${l}</div><div class="val ${raw<0?"neg":"pos"}">${v}</div><div class="sub2">${s}</div></div>`).join("");
+})();
+
+/* ── shared axis helpers ─────────────────────────────── */
+function xAxis(g, sc, y, ticks, fmt){
+  ticks.forEach(t => {
+    el("line", {x1:sc(t), x2:sc(t), y1:18, y2:y, stroke:"var(--grid)","stroke-width":1}, g);
+    const tx = el("text", {x:sc(t), y:y+14, "text-anchor":"middle", class:"tick"}, g);
+    tx.textContent = fmt(t);
+  });
+}
+
+/* ── 1 · dumbbell ───────────────────────────────────── */
+(function(){
+  const d = DATA.dumbbell, rowH = 24, mL = 8, mR = 30, W = 920, plotL = 362;
+  const H = d.length * rowH + 46;
+  const svg = el("svg", {viewBox:`0 0 ${W} ${H}`}, null);
+  document.getElementById("dumbbell").appendChild(svg);
+  const lo = -1.05, hi = 0.95;
+  const sc = v => plotL + (v - lo) / (hi - lo) * (W - plotL - mR);
+  xAxis(svg, sc, H-28, [-1,-0.5,0,0.5], v => pct(v,0));
+  el("line", {x1:sc(0), x2:sc(0), y1:18, y2:H-28, stroke:"var(--axis)","stroke-width":1}, svg);
+  d.forEach((r,i) => {
+    const y = 30 + i*rowH;
+    const lab = el("text", {x:plotL-10, y:y+4, "text-anchor":"end"}, svg);
+    lab.textContent = r.label.length > 56 ? r.label.slice(0, 55) + "…" : r.label;
+    el("line", {x1:sc(Math.min(r.h,r.b1)), x2:sc(Math.max(r.h,r.b1)), y1:y, y2:y,
+                stroke:"var(--axis)","stroke-width":1.5}, svg);
+    el("circle", {cx:sc(r.b1), cy:y, r:5, fill:"var(--s2)", stroke:"var(--surface-1)","stroke-width":2}, svg);
+    el("circle", {cx:sc(r.h),  cy:y, r:5, fill:"var(--s1)", stroke:"var(--surface-1)","stroke-width":2}, svg);
+    const hit = el("rect", {x:0, y:y-rowH/2, width:W, height:rowH, fill:"transparent"}, svg);
+    hit.addEventListener("pointermove", ev => showTip(ev, [
+      [null, r.label, undefined, true],
+      [css("--s1"), " hedge combo", pct(r.h)],
+      [css("--s2"), " naive favorite", pct(r.b1)],
+      [null, ` bt${r.id}`],
+    ]));
+    hit.addEventListener("pointerleave", hideTip);
+  });
+})();
+
+/* ── 2 · cohort means + CI ──────────────────────────── */
+(function(){
+  const names = Object.keys(DATA.cohorts), W = 920, H = 300, mB = 56, mT = 24;
+  const svg = el("svg", {viewBox:`0 0 ${W} ${H}`}, null);
+  document.getElementById("cohorts").appendChild(svg);
+  const lo = -0.62, hi = 0.30;
+  const sy = v => mT + (hi - v)/(hi - lo)*(H - mT - mB);
+  [-0.6,-0.4,-0.2,0,0.2].forEach(t => {
+    el("line", {x1:56, x2:W-10, y1:sy(t), y2:sy(t), stroke: t===0?"var(--axis)":"var(--grid)","stroke-width":1}, svg);
+    const tx = el("text", {x:50, y:sy(t)+4, "text-anchor":"end", class:"tick"}, svg);
+    tx.textContent = pct(t,0);
+  });
+  const groupW = (W-90)/names.length;
+  names.forEach((nm,gi) => {
+    const c = DATA.cohorts[nm], cx = 70 + gi*groupW + groupW/2;
+    const series = [["hedge","--s1","Smart Hedge"],["b1","--s2","Naive favorite"]];
+    series.forEach(([k,col,lab],si) => {
+      const v = c[k], x = cx + (si===0 ? -34 : 10);
+      const y0 = sy(0), y1 = sy(v.mean);
+      const top = Math.min(y0,y1), hgt = Math.max(Math.abs(y1-y0),1);
+      const bar = el("rect", {x:x, y:top, width:24, height:hgt, fill:`var(${col})`, rx:4}, svg);
+      // square the baseline edge
+      el("rect", {x:x, y: v.mean>=0 ? y0-4 : y0, width:24, height:4, fill:`var(${col})`}, svg);
+      const pb = H - mB, yLo = sy(v.ci[0]), yHi = sy(v.ci[1]);
+      const cLo = Math.min(Math.max(yLo, mT), pb), cHi = Math.min(Math.max(yHi, mT), pb);
+      el("line", {x1:x+12, x2:x+12, y1:cLo, y2:cHi, stroke:"var(--ink-2)","stroke-width":1.5}, svg);
+      if (yLo <= pb) el("line", {x1:x+7, x2:x+17, y1:yLo, y2:yLo, stroke:"var(--ink-2)","stroke-width":1.5}, svg);
+      if (yHi >= mT) el("line", {x1:x+7, x2:x+17, y1:yHi, y2:yHi, stroke:"var(--ink-2)","stroke-width":1.5}, svg);
+      const ty = v.mean>=0 ? Math.max(yHi-6, mT+11) : Math.min(yLo+14, pb-4);
+      const t = el("text", {x:x+12, y:ty, "text-anchor":"middle", class:"dlabel"}, svg);
+      t.textContent = pct(v.mean);
+      bar.addEventListener("pointermove", ev => showTip(ev, [
+        [null, nm, undefined, true],
+        [css(col.replace("--","--")), " "+lab, pct(v.mean)],
+        [null, ` 95% CI [${pct(v.ci[0],0)}, ${pct(v.ci[1],0)}] · n=${c.n}`],
+      ]));
+      bar.addEventListener("pointerleave", hideTip);
+    });
+    const gl = el("text", {x:cx, y:H-30, "text-anchor":"middle"}, svg); gl.textContent = nm;
+    const gn = el("text", {x:cx, y:H-14, "text-anchor":"middle", class:"tick"}, svg); gn.textContent = `n=${c.n} · paired ${pp(c.diff.mean)} (t=${c.diff.t.toFixed(2)})`;
+  });
+})();
+
+/* ── 3 · cumulative line ────────────────────────────── */
+(function(){
+  const d = DATA.cumulative, W = 920, H = 320, mL = 62, mR = 20, mT = 20, mB = 40;
+  const svg = el("svg", {viewBox:`0 0 ${W} ${H}`}, null);
+  document.getElementById("cumchart").appendChild(svg);
+  const all = d.flatMap(p => [p.h, p.b1]).concat([0]);
+  const lo = Math.min(...all)*1.08, hi = Math.max(...all)*1.25;
+  const sx = i => mL + i/(d.length-1)*(W-mL-mR);
+  const sy = v => mT + (hi-v)/(hi-lo)*(H-mT-mB);
+  const yt = [-400,-200,0,200];
+  yt.forEach(t => {
+    el("line", {x1:mL, x2:W-mR, y1:sy(t), y2:sy(t), stroke: t===0?"var(--axis)":"var(--grid)","stroke-width":1}, svg);
+    const tx = el("text", {x:mL-8, y:sy(t)+4, "text-anchor":"end", class:"tick"}, svg);
+    tx.textContent = "$"+t;
+  });
+  // date ticks: first, a middle, last
+  [0, Math.floor(d.length/2), d.length-1].forEach((i,k) => {
+    const anchor = k===0 ? "start" : k===2 ? "end" : "middle";
+    const tx = el("text", {x:sx(i), y:H-16, "text-anchor":anchor, class:"tick"}, svg);
+    tx.textContent = d[i].t;
+  });
+  const path = k => d.map((p,i) => (i?"L":"M") + sx(i).toFixed(1) + " " + sy(p[k]).toFixed(1)).join("");
+  el("path", {d:path("b1"), fill:"none", stroke:"var(--s2)","stroke-width":2,"stroke-linejoin":"round","stroke-linecap":"round"}, svg);
+  el("path", {d:path("h"),  fill:"none", stroke:"var(--s1)","stroke-width":2,"stroke-linejoin":"round","stroke-linecap":"round"}, svg);
+  // end labels
+  const e1 = el("text", {x:W-mR-4, y:sy(d[d.length-1].h)+14, "text-anchor":"end", class:"dlabel"}, svg);
+  e1.textContent = "$"+d[d.length-1].h.toFixed(0);
+  const e2 = el("text", {x:W-mR-4, y:sy(d[d.length-1].b1)-8, "text-anchor":"end", class:"dlabel"}, svg);
+  e2.textContent = "$"+d[d.length-1].b1.toFixed(0);
+  // crosshair
+  const cross = el("line", {y1:mT, y2:H-mB, stroke:"var(--axis)","stroke-width":1, visibility:"hidden"}, svg);
+  const dotH = el("circle", {r:5, fill:"var(--s1)", stroke:"var(--surface-1)","stroke-width":2, visibility:"hidden"}, svg);
+  const dotB = el("circle", {r:5, fill:"var(--s2)", stroke:"var(--surface-1)","stroke-width":2, visibility:"hidden"}, svg);
+  const hit = el("rect", {x:mL, y:mT, width:W-mL-mR, height:H-mT-mB, fill:"transparent"}, svg);
+  hit.addEventListener("pointermove", ev => {
+    const r = svg.getBoundingClientRect();
+    const px = (ev.clientX - r.left)*(W/r.width);
+    const i = Math.max(0, Math.min(d.length-1, Math.round((px-mL)/(W-mL-mR)*(d.length-1))));
+    cross.setAttribute("x1", sx(i)); cross.setAttribute("x2", sx(i)); cross.setAttribute("visibility","visible");
+    dotH.setAttribute("cx", sx(i)); dotH.setAttribute("cy", sy(d[i].h)); dotH.setAttribute("visibility","visible");
+    dotB.setAttribute("cx", sx(i)); dotB.setAttribute("cy", sy(d[i].b1)); dotB.setAttribute("visibility","visible");
+    showTip(ev, [
+      [null, `${d[i].t} · after ${i+1} hedges`, undefined, true],
+      [css("--s1"), " hedge combos", "$"+d[i].h.toFixed(0)],
+      [css("--s2"), " naive favorites", "$"+d[i].b1.toFixed(0)],
+    ]);
+  });
+  hit.addEventListener("pointerleave", () => { hideTip();
+    [cross,dotH,dotB].forEach(x => x.setAttribute("visibility","hidden")); });
+  document.getElementById("cumH").textContent = "$"+d[d.length-1].h.toFixed(0);
+  document.getElementById("cumB").textContent = "+$"+d[d.length-1].b1.toFixed(0);
+  document.getElementById("cumH").style.color = css("--bad");
+  document.getElementById("cumB").style.color = css("--good");
+})();
+
+/* ── 4a · decomposition columns ─────────────────────── */
+(function(){
+  const D = DATA.decomp, W = 920, H = 290, mB = 60, mT = 30;
+  const svg = el("svg", {viewBox:`0 0 ${W} ${H}`}, null);
+  document.getElementById("decomp").appendChild(svg);
+  const lo = -0.50, hi = 0.22;
+  const sy = v => mT + (hi-v)/(hi-lo)*(H-mT-mB);
+  [-0.4,-0.2,0,0.2].forEach(t => {
+    el("line", {x1:56, x2:W-10, y1:sy(t), y2:sy(t), stroke: t===0?"var(--axis)":"var(--grid)","stroke-width":1}, svg);
+    const tx = el("text", {x:50, y:sy(t)+4, "text-anchor":"end", class:"tick"}, svg);
+    tx.textContent = pct(t,0);
+  });
+  const cols = [
+    ["B1 · naive favorite", D.b1, "--s2"],
+    ["B2 · committed side, unhedged", D.b2, "--s3"],
+    ["Hedge · committed combo", D.h, "--s1"],
+  ];
+  const gw = (W-140)/3;
+  cols.forEach(([lab, v, col], i) => {
+    const x = 110 + i*gw + gw/2 - 12;
+    const y0 = sy(0), y1 = sy(v);
+    el("rect", {x:x, y:Math.min(y0,y1), width:24, height:Math.max(Math.abs(y1-y0),1), fill:`var(${col})`, rx:4}, svg);
+    el("rect", {x:x, y: v>=0 ? y0-4 : y0, width:24, height:4, fill:`var(${col})`}, svg);
+    const t = el("text", {x:x+12, y: v>=0 ? y1-8 : y1+16, "text-anchor":"middle", class:"dlabel"}, svg);
+    t.textContent = pct(v);
+    const l = el("text", {x:x+12, y:H-34, "text-anchor":"middle"}, svg); l.textContent = lab.split(" · ")[0];
+    const l2 = el("text", {x:x+12, y:H-19, "text-anchor":"middle", class:"tick"}, svg); l2.textContent = lab.split(" · ")[1];
+    const hit = el("rect", {x:x-gw/2+12, y:mT, width:gw, height:H-mT-mB, fill:"transparent"}, svg);
+    hit.addEventListener("pointermove", ev => showTip(ev, [[css(col), " "+lab, pct(v), false]]));
+    hit.addEventListener("pointerleave", hideTip);
+  });
+  // delta annotations between columns
+  const a1 = el("text", {x:110+gw-12+gw/2-12, y:mT+8, "text-anchor":"middle", class:"anno"}, svg);
+  a1.textContent = `direction cost ${pp(D.direction)}`;
+  const a2 = el("text", {x:W-16, y:mT+8, "text-anchor":"end", class:"anno"}, svg);
+  a2.textContent = `hedge overlay ${pp(D.overlay)}`;
+})();
+
+/* ── 4b · insurance scatter ─────────────────────────── */
+(function(){
+  const d = DATA.scatter, W = 920, H = 420, mL = 62, mR = 20, mT = 26, mB = 46;
+  const svg = el("svg", {viewBox:`0 0 ${W} ${H}`}, null);
+  document.getElementById("scatter").appendChild(svg);
+  const lo = -1.1, hi = 1.15;
+  const sx = v => mL + (v-lo)/(hi-lo)*(W-mL-mR);
+  const sy = v => mT + (hi-v)/(hi-lo)*(H-mT-mB) * ((H-mT-mB)/(H-mT-mB));
+  const syv = v => mT + (hi-v)/(hi-lo)*(H-mT-mB);
+  [-1,-0.5,0,0.5,1].forEach(t => {
+    el("line", {x1:sx(t), x2:sx(t), y1:mT, y2:H-mB, stroke: t===0?"var(--axis)":"var(--grid)","stroke-width":1}, svg);
+    const tx = el("text", {x:sx(t), y:H-mB+16, "text-anchor":"middle", class:"tick"}, svg); tx.textContent = pct(t,0);
+    el("line", {x1:mL, x2:W-mR, y1:syv(t), y2:syv(t), stroke: t===0?"var(--axis)":"var(--grid)","stroke-width":1}, svg);
+    const ty = el("text", {x:mL-8, y:syv(t)+4, "text-anchor":"end", class:"tick"}, svg); ty.textContent = pct(t,0);
+  });
+  el("line", {x1:sx(lo), y1:syv(lo), x2:sx(hi), y2:syv(hi), stroke:"var(--axis)","stroke-width":1,"stroke-dasharray":"none"}, svg);
+  const dl = el("text", {x:sx(0.82), y:syv(0.82)-8, class:"anno", "text-anchor":"middle", transform:`rotate(-31 ${sx(0.82)} ${syv(0.82)-8})`}, svg);
+  dl.textContent = "combo = conviction leg";
+  const z1 = el("text", {x:sx(-0.75), y:syv(0.32), class:"anno","text-anchor":"middle"}, svg);
+  z1.textContent = "cushion zone · 14 dots, mean +38pp";
+  const z2 = el("text", {x:sx(0.62), y:syv(-0.52), class:"anno","text-anchor":"middle"}, svg);
+  z2.textContent = "give-up zone · 4 dots, mean −60pp";
+  const xl = el("text", {x:(mL+W-mR)/2, y:H-8, "text-anchor":"middle", class:"tick"}, svg);
+  xl.textContent = "conviction leg alone (B2)";
+  const yl = el("text", {x:14, y:(mT+H-mB)/2, class:"tick", transform:`rotate(-90 14 ${(mT+H-mB)/2})`, "text-anchor":"middle"}, svg);
+  yl.textContent = "hedge combo return";
+  d.forEach(r => {
+    el("circle", {cx:sx(r.b2), cy:syv(r.h), r:5.5, fill:"var(--s1)", "fill-opacity":0.85,
+                  stroke:"var(--surface-1)","stroke-width":2}, svg);
+    const hit = el("circle", {cx:sx(r.b2), cy:syv(r.h), r:13, fill:"transparent"}, svg);
+    hit.addEventListener("pointermove", ev => showTip(ev, [
+      [null, r.label, undefined, true],
+      [css("--s1"), " hedge combo", pct(r.h)],
+      [null, " conviction leg", pct(r.b2)],
+      [null, ` bt${r.id} · ${r.cohort === "BOTH" ? "fully settled" : "1 leg settled"}`],
+    ]));
+    hit.addEventListener("pointerleave", hideTip);
+  });
+})();
+
+/* ── 5 · controls ───────────────────────────────────── */
+(function(){
+  const C = DATA.controls, W = 920, H = 240, mB = 52, mT = 26;
+  const svg = el("svg", {viewBox:`0 0 ${W} ${H}`}, null);
+  document.getElementById("controls").appendChild(svg);
+  const lo = -0.35, hi = 0.30;
+  const sy = v => mT + (hi-v)/(hi-lo)*(H-mT-mB);
+  [-0.2,0,0.2].forEach(t => {
+    el("line", {x1:56, x2:W-10, y1:sy(t), y2:sy(t), stroke: t===0?"var(--axis)":"var(--grid)","stroke-width":1}, svg);
+    const tx = el("text", {x:50, y:sy(t)+4, "text-anchor":"end", class:"tick"}, svg); tx.textContent = pct(t,0);
+  });
+  const names = [["approved","approved (n=41)"],["unreviewed","unreviewed control (n=16)"],["rejected","rejected (n=3)"]];
+  const gw = (W-120)/3;
+  names.forEach(([k,lab], i) => {
+    const c = C[k], x = 90 + i*gw + gw/2 - 12, v = c.hedge.mean;
+    const y0 = sy(0), y1 = sy(v);
+    const bar = el("rect", {x:x, y:Math.min(y0,y1), width:24, height:Math.max(Math.abs(y1-y0),1), fill:"var(--s1)", rx:4}, svg);
+    el("rect", {x:x, y: v>=0 ? y0-4 : y0, width:24, height:4, fill:"var(--s1)"}, svg);
+    const pb = H - mB, yLo = sy(c.hedge.ci[0]), yHi = sy(c.hedge.ci[1]);
+    el("line", {x1:x+12, x2:x+12, y1:Math.min(Math.max(yLo, mT), pb), y2:Math.min(Math.max(yHi, mT), pb),
+                stroke:"var(--ink-2)","stroke-width":1.5}, svg);
+    const ty = v>=0 ? Math.max(yHi-6, mT+11) : Math.min(yLo+14, pb-4);
+    const t = el("text", {x:x+12, y:ty, "text-anchor":"middle", class:"dlabel"}, svg);
+    t.textContent = pct(v);
+    const l = el("text", {x:x+12, y:H-30, "text-anchor":"middle"}, svg); l.textContent = lab;
+    const l2 = el("text", {x:x+12, y:H-15, "text-anchor":"middle", class:"tick"}, svg);
+    l2.textContent = `vs favorite ${pp(c.diff.mean)}`;
+    bar.addEventListener("pointermove", ev => showTip(ev, [
+      [null, lab, undefined, true],
+      [css("--s1"), " hedge mean", pct(v)],
+      [null, ` CI [${pct(c.hedge.ci[0],0)}, ${pct(c.hedge.ci[1],0)}]`],
+    ]));
+    bar.addEventListener("pointerleave", hideTip);
+  });
+})();
+
+/* ── 6 · event concentration ────────────────────────── */
+(function(){
+  const d = DATA.events.bars, rowH = 26, W = 920, plotL = 300, mR = 60;
+  const H = d.length*rowH + 40;
+  const svg = el("svg", {viewBox:`0 0 ${W} ${H}`}, null);
+  document.getElementById("events").appendChild(svg);
+  const maxN = Math.max(...d.map(r => r.n));
+  const sc = v => plotL + v/(maxN)*(W-plotL-mR);
+  d.forEach((r,i) => {
+    const y = 20 + i*rowH;
+    const lab = el("text", {x:plotL-10, y:y+13, "text-anchor":"end"}, svg);
+    lab.textContent = r.label;
+    const bar = el("rect", {x:plotL, y:y+1, width:Math.max(sc(r.n)-plotL,2), height:18, fill:"var(--s1)", rx:4}, svg);
+    el("rect", {x:plotL, y:y+1, width:4, height:18, fill:"var(--s1)"}, svg);
+    const t = el("text", {x:sc(r.n)+7, y:y+14, class:"dlabel"}, svg);
+    t.textContent = r.n + (i===0 ? " hedges" : "");
+    bar.addEventListener("pointermove", ev => showTip(ev, [
+      [null, r.label, undefined, true],
+      [css("--s1"), " cluster mean hedge return", pct(r.mean)],
+      [null, ` ${r.n} hedges in cluster`],
+    ]));
+    bar.addEventListener("pointerleave", hideTip);
+  });
+})();
+
+/* ── 7 · stored vs corrected ────────────────────────── */
+(function(){
+  const d = DATA.storedVs.rows.filter(r => r.dec === "approved");
+  const W = 920, H = 400, mL = 62, mR = 20, mT = 24, mB = 46;
+  const svg = el("svg", {viewBox:`0 0 ${W} ${H}`}, null);
+  document.getElementById("storedvs").appendChild(svg);
+  const lo = -1.1, hi = 0.75;
+  const sx = v => mL + (v-lo)/(hi-lo)*(W-mL-mR);
+  const sy = v => mT + (hi-v)/(hi-lo)*(H-mT-mB);
+  [-1,-0.5,0,0.5].forEach(t => {
+    el("line", {x1:sx(t), x2:sx(t), y1:mT, y2:H-mB, stroke: t===0?"var(--axis)":"var(--grid)","stroke-width":1}, svg);
+    const tx = el("text", {x:sx(t), y:H-mB+16, "text-anchor":"middle", class:"tick"}, svg); tx.textContent = pct(t,0);
+    el("line", {x1:mL, x2:W-mR, y1:sy(t), y2:sy(t), stroke: t===0?"var(--axis)":"var(--grid)","stroke-width":1}, svg);
+    const ty = el("text", {x:mL-8, y:sy(t)+4, "text-anchor":"end", class:"tick"}, svg); ty.textContent = pct(t,0);
+  });
+  el("line", {x1:sx(lo), y1:sy(lo), x2:sx(hi), y2:sy(hi), stroke:"var(--axis)","stroke-width":1}, svg);
+  const xl = el("text", {x:(mL+W-mR)/2, y:H-8, "text-anchor":"middle", class:"tick"}, svg);
+  xl.textContent = "stored terminal P&L (pipeline)";
+  const yl = el("text", {x:14, y:(mT+H-mB)/2, class:"tick", transform:`rotate(-90 14 ${(mT+H-mB)/2})`, "text-anchor":"middle"}, svg);
+  yl.textContent = "Gamma-corrected P&L";
+  const an = el("text", {x:sx(-0.35), y:sy(-0.93), class:"anno","text-anchor":"middle"}, svg);
+  an.textContent = "below the line = stored score hid losses";
+  d.forEach(r => {
+    el("circle", {cx:sx(r.stored), cy:sy(r.corrected), r:5.5, fill:"var(--s3)","fill-opacity":0.9,
+                  stroke:"var(--surface-1)","stroke-width":2}, svg);
+    const hit = el("circle", {cx:sx(r.stored), cy:sy(r.corrected), r:13, fill:"transparent"}, svg);
+    hit.addEventListener("pointermove", ev => showTip(ev, [
+      [null, `bt${r.id}`, undefined, true],
+      [css("--s3"), " stored", pct(r.stored)],
+      [null, " corrected", pct(r.corrected)],
+    ]));
+    hit.addEventListener("pointerleave", hideTip);
+  });
+})();
+
+/* ── appendix table ─────────────────────────────────── */
+(function(){
+  const tb = document.querySelector("#dtable tbody");
+  DATA.table.forEach(r => {
+    const tr = document.createElement("tr");
+    const cells = [
+      ["bt"+r.id, ""], [r.cohort === "BOTH" ? "both legs" : "one leg", ""],
+      [r.ta + " × " + r.tb, ""], [r.legs, ""],
+      [r.ea.toFixed(2) + " / " + r.eb.toFixed(2), "num"],
+      [pct(r.h), "num " + (r.h>0?"pos":r.h<0?"neg":"")],
+      [pct(r.b1), "num " + (r.b1>0?"pos":r.b1<0?"neg":"")],
+      [pct(r.b2), "num " + (r.b2>0?"pos":r.b2<0?"neg":"")],
+    ];
+    cells.forEach(([v,cls]) => {
+      const td = document.createElement("td");
+      td.textContent = v; if (cls) td.className = cls;
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+})();
+
+/* ── screenshot isolation: file.html#only=<elementId> shows just that card ── */
+(function(){
+  const m = location.hash.match(/only=([\w-]+)/);
+  if (!m) return;
+  let t = document.getElementById(m[1]);
+  if (!t) return;
+  while (t.parentElement && t.parentElement.tagName !== "MAIN") t = t.parentElement;
+  const main = document.querySelector("main");
+  [...main.children].forEach(c => { if (c !== t) c.style.display = "none"; });
+  main.style.padding = "6px";
+  main.style.maxWidth = "980px";
+})();
+</script>
+</body>
+</html>
