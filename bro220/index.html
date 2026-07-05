@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BRO-220 — Smart Hedges vs Polymarket</title>
+<title>BRO-220: Smart Hedges vs Polymarket</title>
 <style>
 :root{
   --surface-1:#fcfcfb; --page:#f9f9f7;
@@ -85,15 +85,15 @@ code{background:var(--grid);border-radius:4px;padding:1px 5px;font-size:12.5px}
 <body>
 <div id="tip"></div>
 <main>
-<h1>Smart Hedges vs plain Polymarket — what the realized data says</h1>
+<h1>Smart Hedges vs plain Polymarket: what the realized data says</h1>
 <div class="sub">BRO-220 · 2026-07-05 · SimulationHedgeBacktest pipeline, prod data (read-only) + Gamma settlement · all returns per $1 total stake, gross of execution costs</div>
 
 <p><strong>Headline: the data does not support "more profitable than Polymarket."</strong>
 On every settlement-anchored cut, Smart Hedge combos underperformed a naive bet on the favorite of the
-same (more liquid) market — by ~33pp on fully settled positions (wide CI). What the data <em>does</em> support
+same (more liquid) market, by ~33pp on fully settled positions (wide CI). What the data <em>does</em> support
 is an <strong>insurance story</strong>: in all 14 realized cases where the strategy's conviction leg went to ≤&nbsp;−50%,
 the combo cut the loss by +38pp on average, and it never did worse than the conviction leg in a blow-up.
-Smart Hedges trade upside for a smaller left tail — they are risk management, not a return enhancer.</p>
+Smart Hedges trade upside for a smaller left tail. They are risk management, not a return enhancer.</p>
 
 <div class="kpis" id="kpis"></div>
 
@@ -101,7 +101,7 @@ Smart Hedges trade upside for a smaller left tail — they are risk management, 
 <p>Every approved hedge where <em>both</em> legs settled 0/1 on Polymarket (n=22). Each row compares the
 hedge combo against B1 = 100% of the same stake on the favorite side of the more liquid of its two markets,
 entered at the same snapshot instant and settled at the same oracle outcome. This is the cleanest realized
-evidence we have — no marks, no simulation.</p>
+evidence we have: no marks, no simulation.</p>
 <div class="card">
   <h3>Settled hedge vs naive favorite, per position</h3>
   <p class="note">Sorted by hedge return. Hover a row for the market pair and exact values.</p>
@@ -112,7 +112,7 @@ evidence we have — no marks, no simulation.</p>
   <div id="dumbbell"></div>
 </div>
 <p>Reading it: the seven −100% hedge rows are Portugal×Croatia / same-match combos where <em>both</em> legs died
-together — the legs were positively correlated, so the "hedge" was a doubled bet. The rows where blue sits far
+together; the legs were positively correlated, so the "hedge" was a doubled bet. The rows where blue sits far
 right of green are the insurance payoffs: the favorite blew up (−100%) and the combo salvaged 50–60% of the stake.</p>
 
 <h2>2 · The same comparison at every level of evidence</h2>
@@ -128,7 +128,7 @@ right of green are the insurance payoffs: the favorite blew up (−100%) and the
 <p>The gap is consistent in sign across cohorts (hedge below baseline in all three), but the CIs are wide and
 overlap: with ~19 independent event clusters this is <strong>"no evidence of outperformance, point estimate
 negative"</strong>, not "proven worse." At the run level (10 OASIS runs, equal-weighted) the paired deficit is
-−9.7pp with t=−0.69 — noise-compatible, same sign.</p>
+−9.7pp with t=−0.69, noise-compatible, same sign.</p>
 
 <h2>3 · If you had put $100 on every approved hedge</h2>
 <div class="card">
@@ -141,8 +141,7 @@ negative"</strong>, not "proven worse." At the run level (10 OASIS runs, equal-w
   <div id="cumchart"></div>
 </div>
 <p>Same 41 bets, same entry times, same capital: hedge combos end at <strong id="cumH"></strong>,
-the naive favorite bets at <strong id="cumB"></strong>. The two big cliffs are the July 2–3 football batches —
-which is also the honest caveat: two matches drive much of the deficit.</p>
+the naive favorite bets at <strong id="cumB"></strong>. The two big cliffs are the July 2–3 football batches, which is also the honest caveat: two matches drive much of the deficit.</p>
 
 <h2>4 · Why: it's the direction engine, not the hedging overlay</h2>
 <div class="card">
@@ -159,14 +158,14 @@ which is also the honest caveat: two matches drive much of the deficit.</p>
   <p class="note">Each dot is one approved hedge with ≥1 settled leg (n=41). x = what the conviction leg alone returned (B2); y = what the combo returned. Above the diagonal = the second leg helped.</p>
   <div id="scatter"></div>
 </div>
-<p>Left side: 14 positions where the conviction leg lost ≥50% — every dot on or above the diagonal
-(mean +38.2pp, range +0 to +161pp). Right side: 4 positions where the conviction leg won ≥50% — the combo
+<p>Left side: 14 positions where the conviction leg lost ≥50%: every dot on or above the diagonal
+(mean +38.2pp, range +0 to +161pp). Right side: 4 positions where the conviction leg won ≥50%: the combo
 gave back −60.4pp on average. That asymmetry <em>is</em> the product: paid insurance.</p>
 
 <h2>5 · Selection skill: approved vs the control set</h2>
 <div class="card">
   <h3>Settled-cohort mean return by review decision</h3>
-  <p class="note">Unreviewed hedges are snapshotted at creation and never touched by a human — the control group. Rejected n=3 is too thin to read.</p>
+  <p class="note">Unreviewed hedges are snapshotted at creation and never touched by a human: the control group. Rejected n=3 is too thin to read.</p>
   <div id="controls"></div>
 </div>
 <p>Approved hedges did <em>not</em> outperform the untouched control (−11.6% vs −2.4% on settled evidence;
@@ -179,7 +178,7 @@ cohorts differ in horizon and composition, so read this as "no measurable select
   <div id="events"></div>
 </div>
 <p>Two football matches supply 12 of the 41 settled rows and most of the tail losses. Every aggregate above
-should be read with ~19 independent observations in mind — that is why the CIs stay wide.</p>
+should be read with ~19 independent observations in mind; that is why the CIs stay wide.</p>
 
 <h2>7 · Side-finding: the stored backtest scores are per-row unreliable</h2>
 <div class="card">
@@ -187,16 +186,16 @@ should be read with ~19 independent observations in mind — that is why the CIs
   <p class="note">Diagonal = agreement. Off-diagonal rows were frozen at stale marks (or pre-settlement-fix) instead of true 0/1 settlement.</p>
   <div id="storedvs"></div>
 </div>
-<p>18 of 30 rows are off by more than 5pp — up to ±98pp on single rows (bt40: stored −1.8% vs actual −100%;
+<p>18 of 30 rows are off by more than 5pp, up to ±98pp on single rows (bt40: stored −1.8% vs actual −100%;
 bt31: stored 0% vs actual +61%). Errors partially cancel in the mean (−4.7% stored vs −6.6% corrected),
 so the aggregate looks fine while every per-hedge <code>outcomeScore</code> and <code>trustinessScore</code> built on
 these numbers can be badly wrong. Root causes: 16/40 resolved rows predate the settlement fix; stale
 PricePoints freeze losing legs at entry; the DB knows 23 closed legs while Gamma has 66 decisively settled.
 A nightly Gamma re-settlement sweep over backtest legs would fix all three.</p>
 
-<h2>8 · Caveats — read before quoting any number</h2>
+<h2>8 · Caveats: read before quoting any number</h2>
 <ul class="caveat">
-<li><strong>Everything is gross.</strong> Real execution pays combo RFQ spread, builder fee, gas, and book-crossing on two legs vs one — net-of-cost results are strictly worse for the hedge side.</li>
+<li><strong>Everything is gross.</strong> Real execution pays combo RFQ spread, builder fee, gas, and book-crossing on two legs vs one, so net-of-cost results are strictly worse for the hedge side.</li>
 <li><strong>Small effective n.</strong> 135 backtests → 41 settled approved rows → ~19 independent event clusters → 10 runs. CIs are wide; treat point estimates as directional.</li>
 <li><strong>Cohort composition drifts.</strong> The settled cohort over-represents short-dated sports markets (median hold 1 day); long-dated macro/politics hedges are still open and could change the whole-funnel numbers as they resolve.</li>
 <li><strong>Entry prices are recorded marks</strong>, not fills; snapshot staleness flatters both strategies equally in the paired comparison but flatters absolute levels.</li>
@@ -204,7 +203,7 @@ A nightly Gamma re-settlement sweep over backtest legs would fix all three.</p>
 </ul>
 
 <h2>Appendix · every settled approved hedge</h2>
-<details open><summary>Per-hedge table (n=41, sorted by hedge return) — the table view for all charts above</summary>
+<details open><summary>Per-hedge table (n=41, sorted by hedge return), the table view for all charts above</summary>
 <div class="tablewrap"><table id="dtable">
 <thead><tr><th>bt</th><th>settled</th><th>market A × market B</th><th>legs</th>
 <th class="num">entry A/B</th><th class="num">hedge</th><th class="num">B1 favorite</th><th class="num">B2 committed</th></tr></thead>
